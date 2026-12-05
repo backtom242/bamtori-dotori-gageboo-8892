@@ -66,8 +66,9 @@ canvas.px { display: block; image-rendering: pixelated; image-rendering: crisp-e
 #title { cursor: pointer; outline: none; background: linear-gradient(#56b2ea 50%, #4e9a3b 50%); overflow: hidden; }
 /* 시작 화면은 갤럭시 S26+ 화면 크기(384×832, 19.5:9) 무대를 통째로 확대·축소 → 창 크기가 바뀌어도 배치가 그대로 */
 .stage { position: absolute; left: 50%; top: 50%; width: var(--sw, 384px); height: var(--sh, 832px); transform: translate(-50%, -50%) scale(var(--s, 1)); overflow: hidden; }
-/* 카테고리·각 페이지도 같은 비율로 확대·축소. 화면 비율이 다르면 무대를 그만큼 늘려 여백 없이 꽉 채움 */
-.page { inset: auto; left: 50%; top: 50%; width: var(--sw, 384px); height: var(--sh, 832px); transform: translate(-50%, -50%) scale(var(--s, 1)); }
+/* 카테고리·각 페이지는 화면 '너비'에 맞춰 확대·축소 → 어느 폰에서나 그림·글자·버튼 비율이 S26+와 똑같음.
+   화면이 더 길거나 짧으면 아래쪽 여백만 달라지고(짧으면 스크롤), 가로로 넓은 화면만 높이 기준으로 맞춤 */
+.page { inset: auto; left: 50%; top: 50%; width: var(--psw, 384px); height: var(--psh, 832px); transform: translate(-50%, -50%) scale(var(--ps, 1)); }
 #title canvas { width: 100%; height: 100%; }
 .start {
   position: absolute;
@@ -518,6 +519,46 @@ body { font-size: 12.8px; }
 /* ≡ 글자 대신 직접 그린 세 줄: 버튼 정가운데, 줄 간격 똑같이(줄 사이 3px) */
 .grip::before { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; transform: translate(-50%, -50%); background: currentColor; box-shadow: 0 -4.5px 0 currentColor, 0 4.5px 0 currentColor; }
 .owner { touch-action: pan-y; -webkit-touch-callout: none; }
+/* 밤토리/도토리 버튼 테두리: 밤토리=갈색, 도토리=핑크 */
+.owner.bam { box-shadow: inset 0 0 0 2px #b06a35; }
+.owner.do { box-shadow: inset 0 0 0 2px #f48fb1; }
+/* 비유동 자산 메모: 예금·적금·해당 없음, 이율, 월 납입금 */
+.acct { display: grid; gap: 10px; padding: 10px; background: #19213d; box-shadow: inset 0 0 0 2px #3d4c80; }
+.acct-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.acct-t { font: inherit; font-size: 13px; height: 34px; border: 0; cursor: pointer; background: var(--box); color: var(--muted); box-shadow: inset 0 0 0 2px #3d4c80; }
+.acct-t.on { background: var(--gold); color: var(--ink); box-shadow: inset 0 -3px 0 0 var(--gold-d); }
+.acct-t:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.acct-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+.acct-row.off { opacity: .35; }
+.acct-in { display: flex; align-items: center; gap: 6px; color: var(--cream); }
+.acct-in .field { width: 130px; height: 32px; padding-top: 3px; padding-bottom: 0; font-size: 14px; font-family: var(--f-ui); }
+.acct-in .field:disabled { cursor: not-allowed; }
+#mm-acct-hint { display: none; }
+/* 알림 팝업은 메모·입력 창보다 위에 */
+.toast { z-index: 75; }
+.datef { cursor: pointer; text-align: left; padding-left: 10px; padding-right: 30px;
+  /* 칸 오른쪽의 달력 아이콘 (누르면 달력이 열림) */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges' fill='%23fff4d6'%3E%3Crect x='2' y='3' width='12' height='3'/%3E%3Crect x='2' y='3' width='2' height='11'/%3E%3Crect x='12' y='3' width='2' height='11'/%3E%3Crect x='2' y='12' width='12' height='2'/%3E%3Crect x='4' y='1' width='2' height='3'/%3E%3Crect x='10' y='1' width='2' height='3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center; background-size: 16px 16px; }
+.datef:disabled { cursor: not-allowed; }
+/* 날짜 선택 달력 팝업 */
+.cal { position: fixed; z-index: 70; width: 236px; padding: 10px 10px 6px; display: grid; gap: 6px; font-size: 13px; color: var(--cream); }
+.cal button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; }
+.cal-head b { font-weight: normal; font-size: 14px; }
+.cal-head button { width: 30px; height: 28px; color: var(--gold); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.cal-w { font-size: 11px; color: var(--muted); padding: 2px 0; }
+.cal-w:first-child { color: #ff9a8a; }
+.cal-d { height: 28px; }
+.cal-d:hover { background: var(--box-hi); }
+.cal-d.today { box-shadow: inset 0 0 0 1px var(--rim); }
+.cal-d.on { background: var(--gold); color: var(--ink); }
+.cal-foot { display: flex; justify-content: space-between; }
+.cal-foot button { padding: 6px 6px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.cal button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.acct-row small { font-size: 11px; opacity: .8; }
+.acct-unit { display: inline-block; width: 14px; }
 .owner.arming { background: var(--gold-d); transition: background 1s linear; }
 .grip.arming { background: var(--gold-d); color: var(--ink); transition: background 1s linear, color 1s linear; }
 .cat-txt small span { display: flex; align-items: center; white-space: nowrap; }
@@ -811,6 +852,18 @@ body { font-size: 12.8px; }
   <div class="mbox pxbox" role="dialog" aria-modal="true" aria-labelledby="mm-title">
     <h2 class="ym" id="mm-title">메모</h2>
     <p class="m-sub" id="mm-sub"></p>
+    <div class="acct" id="mm-acct" hidden>
+      <div class="acct-types" role="radiogroup" aria-label="상품 종류">
+        <button type="button" class="acct-t" role="radio" data-t="dep">예금</button>
+        <button type="button" class="acct-t" role="radio" data-t="sav">적금</button>
+        <button type="button" class="acct-t" role="radio" data-t="none">해당 없음</button>
+      </div>
+      <label class="acct-row" id="mm-rate-row" for="mm-rate"><span>이율 (%)</span><span class="acct-in"><input class="field amt" id="mm-rate" type="text" inputmode="decimal" placeholder="예: 3.5" autocomplete="off"></span></label>
+      <label class="acct-row" id="mm-monthly-row" for="mm-monthly"><span>월 납입금 (원)</span><span class="acct-in"><input class="field amt" id="mm-monthly" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></span></label>
+      <label class="acct-row" id="mm-start-row" for="mm-start"><span>시작일</span><span class="acct-in"><input class="field datef" id="mm-start" type="text" readonly autocomplete="off"></span></label>
+      <label class="acct-row" id="mm-end-row" for="mm-end"><span>만기일</span><span class="acct-in"><input class="field datef" id="mm-end" type="text" readonly autocomplete="off"></span></label>
+      <p class="m-sub" id="mm-acct-hint"></p>
+    </div>
     <textarea class="field" id="mm-text" rows="5" placeholder="예: 매월 25일 자동이체, 2027년 3월 약정 만료"></textarea>
     <div class="m-btns" id="mm-btns"><button class="btn" id="mm-cancel">취소</button><button class="btn danger" id="mm-clear">지우기</button><button class="btn primary" id="mm-save">저장</button></div>
   </div>
@@ -927,8 +980,7 @@ body { font-size: 12.8px; }
     if (blink) { set(g, 21, 12, C.K); set(g, 22, 12, C.K); }
     else { set(g, 22, 11, C.E); set(g, 22, 12, C.E); }
     set(g, 20, 15, C.pink); set(g, 21, 15, C.pink);
-    set(g, 26, 14, C.E); set(g, 26, 15, C.E);
-    set(g, 25, 17, C.sqD);
+    set(g, 25, 14, '#e0607c'); set(g, 26, 14, '#e0607c');   // 분홍 코 (주둥이 위쪽 가로 2칸)
     ell(g, 15, 28, 2.6, 1.3, C.sqD); ell(g, 22, 28, 2.6, 1.3, C.sqD);
     ell(g, 25, 22.4, 2.2, 2.6, C.nut, { rim: C.K });
     ell(g, 25, 19.8, 2.8, 1.4, C.cap, { rim: C.K });
@@ -1260,7 +1312,8 @@ body { font-size: 12.8px; }
     ell(g, 7, 15, 3.4, 2.4, FACE);
     ell(g, 14.5, 8.5, 1.6, 1.6, FACE2, { rim: C.K });
     set(g, 4, 14, C.E); set(g, 4, 15, C.E); set(g, 5, 14, C.E);
-    if (blink) { set(g, 9, 12, C.K); set(g, 10, 12, C.K); } else { set(g, 10, 11, C.E); set(g, 10, 12, C.E); set(g, 11, 11, '#ffffff'); }
+    // 웃는 눈(^ 모양) — 늘 웃고 있어서 깜빡임 없이 같은 모양
+    set(g, 9, 12, C.K); set(g, 10, 11, C.K); set(g, 11, 12, C.K);
     set(g, 12, 15, PK); set(g, 13, 15, PK);
     if (nut === 'big') {
       // 두 앞발로 끌어안은 왕밤: 윤기 나는 갈색 몸통 + 아래쪽 밝은 엉덩이 + 위 뾰족한 꼭지
@@ -1479,13 +1532,13 @@ body { font-size: 12.8px; }
   }
 
   const PAGE_SCENE_H = 230;
-  const PAGE_SCENE = Object.freeze({ gyR: .45, feetR: .66, title: false, seed: 77, page: true });
+  const PAGE_SCENE = Object.freeze({ gyR: .45, feetR: .66, title: false, seed: 77, page: true, cloudUp: 6 });
   const titleScene = makeScene($('#cv-title'), { gyR: .5, feetR: .3, titleR: .13, title: true, seed: 42, bottomFrac: .87 });
   // 페이지 공통 장면: 새 페이지도 반드시 makePageScene으로 만들어 같은 다람쥐·고슴도치·배경 배치를 씀
   const makePageScene = cv => makeScene(cv, PAGE_SCENE);
   const homeScene = makePageScene($('#cv-home'));
-  // 카테고리 화면만 구름을 6칸 위로
-  const catScene = makeScene($('#cv-cat'), Object.assign({}, PAGE_SCENE, { cloudUp: 6 }));
+  // 카테고리·부부 자산·고정비·오피스텔 화면 모두 구름 위치가 같음(6칸 위)
+  const catScene = makePageScene($('#cv-cat'));
   const p1Scene = makePageScene($('#cv-p1'));
   const p4Scene = makePageScene($('#cv-p4'));
 
@@ -1544,8 +1597,13 @@ body { font-size: 12.8px; }
     // 화면 너비에 맞춰 모든 콘텐츠를 같은 비율로 확대·축소(너비 384 기준), 세로는 화면 높이만큼 채움.
     // 가로로 널은 화면(눈힌 폰·태블릿)에서는 세로가 너무 낮아지지 않게(최소 640) 높이 기준으로 맞춤
     const s = Math.min(innerWidth / STAGE_W, innerHeight / STAGE_H), r = document.documentElement.style;
-    curW = innerWidth / s; curS = s;
     r.setProperty('--s', s);
+    // 카테고리·각 페이지: 너비 기준 배율(세로로 긴 폰은 모두 이 값). 가로로 넓은 화면에서만 높이 600 기준으로 제한
+    const ps = Math.min(innerWidth / STAGE_W, innerHeight / 600);
+    curW = innerWidth / ps; curS = ps;
+    r.setProperty('--ps', ps);
+    r.setProperty('--psw', ((innerWidth + 2) / ps) + 'px');
+    r.setProperty('--psh', ((innerHeight + 2) / ps) + 'px');
     // 확대·축소 후 소수점 반올림 때문에 화면 가장자리에 검은 줄이 비치지 않게, 무대를 사방으로 1px씩 더 크게
     r.setProperty('--sw', ((innerWidth + 2) / s) + 'px');
     r.setProperty('--sh', ((innerHeight + 2) / s) + 'px');
@@ -1704,9 +1762,14 @@ body { font-size: 12.8px; }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cmodal').hidden) closeConfirm(); });
 
   let tt;
-  function toast(msg) {
+  // near: 이 요소 높이에 알림을 띄움 (없으면 화면 가운데). 화면 밖으로 나가지 않게 위아래 60px 안쪽으로 맞춤
+  function toast(msg, near, dy) {
     const t = $('#toast');
     t.textContent = msg;
+    let top = '50%';
+    if (typeof near === 'number') top = Math.round(Math.min(innerHeight - 60, Math.max(60, near))) + 'px';   // 화면 위치(px)를 직접 지정
+    else if (near) { const r = near.getBoundingClientRect(); if (r.height) top = Math.round(Math.min(innerHeight - 60, Math.max(60, r.top + r.height / 2 + (dy || 0) * (curS || 1)))) + 'px'; }
+    t.style.top = top;
     t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, 2000);
   }
 
@@ -1718,7 +1781,8 @@ body { font-size: 12.8px; }
   ].map(([name, amount]) => ({ name, amount }));
   const fmt = n => n.toLocaleString('ko-KR');
   const uid = () => Math.random().toString(36).slice(2, 10);
-  const normItem = o => ({ id: (o.id && String(o.id)) || uid(), name: o.name, amount: Math.max(0, Number(o.amount) || 0), memo: typeof o.memo === 'string' ? o.memo : '', owner: o.owner === 'do' ? 'do' : 'bam' });
+  const normItem = o => ({ id: (o.id && String(o.id)) || uid(), name: o.name, amount: Math.max(0, Number(o.amount) || 0), memo: typeof o.memo === 'string' ? o.memo : '', owner: o.owner === 'do' ? 'do' : 'bam', acct: o.acct && typeof o.acct === 'object' ? o.acct : undefined });
+  const hasAcct = it => !!(it.acct && (it.acct.type === 'dep' || it.acct.type === 'sav'));
   // 도토리 고정비 기본값
   const DEFAULT_DOTORI = [];
   function loadFixed(w) {
@@ -1769,18 +1833,106 @@ body { font-size: 12.8px; }
   // 메모 팝업: 저장 즉시 반영 (고정비 저장 버튼과 무관)
   const mm = $('#mmodal'), mmText = $('#mm-text');
   let memoId = null, memoWriter = null;
-  function openMemo(it, writer) {
+  // 비유동 자산 메모: 예금/적금/해당 없음 + 이율 + 월 납입금
+  let acctOn = false, acctType = 'none', acctLast = null;
+  const ymNow = () => { const d = new Date(); return d.getFullYear() * 12 + d.getMonth(); };
+  function paintAcct() {
+    document.querySelectorAll('#mm-acct .acct-t').forEach(b => { const on = b.dataset.t === acctType; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+    const rateOk = acctType !== 'none', monthOk = acctType === 'sav';
+    $('#mm-rate').disabled = !rateOk; $('#mm-rate-row').classList.toggle('off', !rateOk);
+    $('#mm-monthly').disabled = !monthOk; $('#mm-monthly-row').classList.toggle('off', !monthOk);
+    ['start', 'end'].forEach(k => { $('#mm-' + k).disabled = !rateOk; $('#mm-' + k + '-row').classList.toggle('off', !rateOk); });
+    $('#mm-acct-hint').textContent = acctType === 'sav' ? '매월 1일에 월 납입금이 이 항목 금액에 자동으로 더해져요.' : acctType === 'dep' ? '예금은 월 납입금 없이 이율만 기록해요.' : '';
+  }
+  // 안내 문구는 메모 창 안이 아니라 별도 알림 팝업으로 (메모 창 크기가 변하지 않게)
+  document.querySelectorAll('#mm-acct .acct-t').forEach(b => b.addEventListener('click', () => {
+    const was = acctType; acctType = b.dataset.t; paintAcct();
+    // 알림은 시작일 줄과 만기일 줄 사이에 띄움
+    const sr = $('#mm-start-row').getBoundingClientRect(), er = $('#mm-end-row').getBoundingClientRect(), mid = (sr.bottom + er.top) / 2;
+    if (was !== acctType && acctType === 'sav') toast('매월 1일에 월 납입금이 이 항목 금액에 자동으로 더해져요', mid);
+    else if (was !== acctType && acctType === 'dep') toast('예금은 월 납입금 없이 이율만 기록해요', mid);
+  }));
+  $('#mm-rate').addEventListener('input', e => {
+    let v = e.target.value.replace(/[^\d.]/g, ''); const i = v.indexOf('.');
+    if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, '').slice(0, 2);
+    if (Number(v) > 30) v = '30'; e.target.value = v;
+  });
+  $('#mm-monthly').addEventListener('input', e => { const d = e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 10); e.target.value = d ? fmt(Number(d)) : ''; });
+  // 날짜 선택 달력: 팝업의 오른쪽 변을 날짜 칸의 오른쪽 변에 맞춰 띄움 (아래 공간이 부족하면 칸 위쪽에)
+  const cal = document.createElement('div'); cal.className = 'cal pxbox'; cal.hidden = true; cal.setAttribute('role', 'dialog'); cal.setAttribute('aria-label', '날짜 선택'); document.body.appendChild(cal);
+  let calFor = null, calY = 0, calM = 0;
+  const pad2 = n => String(n).padStart(2, '0');
+  const isoOf = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  function drawCal() {
+    const first = new Date(calY, calM, 1).getDay(), days = new Date(calY, calM + 1, 0).getDate(), sel = calFor ? calFor.value : '', today = isoOf(new Date());
+    let h = `<div class="cal-head"><button type="button" data-nav="-1" aria-label="이전 달">◀</button><b>${calY}년 ${calM + 1}월</b><button type="button" data-nav="1" aria-label="다음 달">▶</button></div><div class="cal-grid">`;
+    h += ['일', '월', '화', '수', '목', '금', '토'].map(w => `<span class="cal-w">${w}</span>`).join('');
+    for (let i = 0; i < first; i++) h += '<span></span>';
+    for (let d = 1; d <= days; d++) { const iso = `${calY}-${pad2(calM + 1)}-${pad2(d)}`; h += `<button type="button" class="cal-d${iso === sel ? ' on' : ''}${iso === today ? ' today' : ''}" data-d="${iso}">${d}</button>`; }
+    h += '</div><div class="cal-foot"><button type="button" data-act="clear">지우기</button><button type="button" data-act="today">오늘</button></div>';
+    cal.innerHTML = h;
+  }
+  function placeCal() {
+    const r = calFor.getBoundingClientRect();
+    cal.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
+    const h = cal.offsetHeight; let top = r.bottom + 4;
+    if (top + h > innerHeight - 8) top = Math.max(8, r.top - 4 - h);
+    cal.style.top = Math.round(top) + 'px';
+  }
+  function openCal(inp) {
+    calFor = inp; const v = inp.value;
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(+v.slice(0, 4), +v.slice(5, 7) - 1, 1) : new Date();
+    calY = d.getFullYear(); calM = d.getMonth();
+    drawCal(); cal.hidden = false; placeCal();
+  }
+  function closeCal() { cal.hidden = true; calFor = null; }
+  cal.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !calFor) return;
+    if (b.dataset.nav) { calM += +b.dataset.nav; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } drawCal(); placeCal(); return; }
+    if (b.dataset.d) calFor.value = b.dataset.d;
+    else if (b.dataset.act === 'clear') calFor.value = '';
+    else if (b.dataset.act === 'today') calFor.value = isoOf(new Date());
+    closeCal();
+  });
+  ['mm-start', 'mm-end'].forEach(id => $('#' + id).addEventListener('click', e => { if (e.target.disabled) return; openCal(e.target); }));
+  document.addEventListener('pointerdown', e => { if (!cal.hidden && !cal.contains(e.target) && e.target !== calFor) closeCal(); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cal.hidden) { e.stopPropagation(); closeCal(); } }, true);
+  window.addEventListener('resize', () => { if (!cal.hidden && calFor) placeCal(); });
+
+  function acctState() {
+    if (!acctOn) return undefined;
+    if (acctType === 'none') return { type: 'none' };
+    const rate = $('#mm-rate').value;
+    const start = $('#mm-start').value || '', end = $('#mm-end').value || '';
+    if (acctType === 'dep') return { type: 'dep', rate, start, end };
+    const monthly = Number($('#mm-monthly').value.replace(/\D/g, '')) || 0;
+    return { type: 'sav', rate, monthly, start, end, last: typeof acctLast === 'number' ? acctLast : ymNow() };   // 처음 설정한 달은 더하지 않고 다음 달 1일부터
+  }
+  function openMemo(it, writer, withAcct) {
     memoId = it.id; memoWriter = writer || null;
+    acctOn = !!withAcct; $('#mm-acct').hidden = !acctOn;
+    if (acctOn) {
+      const a = it.acct || {};
+      acctType = a.type === 'dep' || a.type === 'sav' ? a.type : 'none';
+      acctLast = typeof a.last === 'number' ? a.last : null;
+      $('#mm-rate').value = a.rate || '';
+      $('#mm-monthly').value = a.monthly ? fmt(a.monthly) : '';
+      $('#mm-start').value = /^\d{4}-\d{2}-\d{2}$/.test(a.start || '') ? a.start : '';
+      $('#mm-end').value = /^\d{4}-\d{2}-\d{2}$/.test(a.end || '') ? a.end : '';
+      paintAcct();
+    }
     $('#mm-sub').textContent = `${it.name || '이름 없는 항목'} · ${fmt(it.amount)}원`;
     mmText.value = it.memo || '';
-    $('#mm-clear').hidden = !it.memo;
-    $('#mm-btns').classList.toggle('three', !!it.memo);
+    // 비유동 자산은 메모 글 칸 없이 예금·적금 기록 카드만 (기존 메모 글은 지우지 않고 그대로 둠)
+    mmText.hidden = acctOn;
+    $('#mm-clear').hidden = acctOn || !it.memo;
+    $('#mm-btns').classList.toggle('three', !acctOn && !!it.memo);
     mm.hidden = false;
-    setTimeout(() => mmText.focus(), 30);
+    setTimeout(() => (acctOn ? document.querySelector('#mm-acct .acct-t.on') : mmText).focus(), 30);
   }
   function closeMemo() { mm.hidden = true; memoId = null; memoWriter = null; }
-  function writeMemo(text) {
-    if (memoWriter) { memoWriter(memoId, text); return; }
+  function writeMemo(text, acct) {
+    if (memoWriter) { memoWriter(memoId, text, acct); return; }
     const it = fixed.find(x => x.id === memoId); if (!it) return;
     it.memo = text;
     try {
@@ -1790,7 +1942,7 @@ body { font-size: 12.8px; }
     } catch (e) {}
     renderRows();
   }
-  $('#mm-save').addEventListener('click', () => { const t = mmText.value.trim(); writeMemo(t); closeMemo(); toast(t ? '메모를 저장했어요' : '메모를 지웠어요'); });
+  $('#mm-save').addEventListener('click', () => { const t = mmText.value.trim(), a = acctState(); writeMemo(t, a); closeMemo(); toast(t || (a && a.type !== 'none') ? '메모를 저장했어요' : '메모를 지웠어요'); });
   $('#mm-clear').addEventListener('click', () => { writeMemo(''); closeMemo(); toast('메모를 지웠어요'); });
   $('#mm-cancel').addEventListener('click', closeMemo);
   mm.addEventListener('click', e => { if (e.target === mm) closeMemo(); });
@@ -1943,17 +2095,17 @@ body { font-size: 12.8px; }
         <li class="cols row" data-i="${i}">
           <button class="grip" type="button" aria-label="${esc(it.name || '항목')} 순서 옮기기 (위아래 화살표 키)">≡</button>
           <button class="owner ${it.owner}" type="button" aria-label="${it.owner === 'do' ? '도토리' : '밤토리'} 자산 (눌러서 바꾸기)"><canvas class="px" data-ico="${it.owner === 'do' ? 'acorn' : 'chestnut'}" width="9" height="9"></canvas></button>
-          <span class="namewrap"><input class="field name" id="c-name-${i}" type="text" value="${esc(it.name)}" placeholder="예: 정기예금" aria-label="항목 이름" autocomplete="off"><button class="memo${it.memo ? ' has' : ''}" type="button" aria-label="${esc(it.name || '항목')} 메모${it.memo ? ' (작성됨)' : ''}"><canvas class="px" data-ico="${it.memo ? 'noteg' : 'note'}" width="9" height="9"></canvas></button></span>
+          <span class="namewrap"><input class="field name" id="c-name-${i}" type="text" value="${esc(it.name)}" placeholder="예: 정기예금" aria-label="항목 이름" autocomplete="off"><button class="memo${(it.memo || hasAcct(it)) ? ' has' : ''}" type="button" aria-label="${esc(it.name || '항목')} 메모${(it.memo || hasAcct(it)) ? ' (작성됨)' : ''}"><canvas class="px" data-ico="${(it.memo || hasAcct(it)) ? 'noteg' : 'note'}" width="9" height="9"></canvas></button></span>
           <input class="field amt" id="c-amt-${i}" type="text" inputmode="numeric" value="${it.amount ? fmt(it.amount) : ''}" placeholder="0" aria-label="${esc(it.name || '항목')} 금액">
           <button class="del" type="button" aria-label="${esc(it.name || '항목')} 삭제">✕</button>
         </li>`).join('');
       paintIcons(rowsC); totals();
       if (focusIdx != null) { const f = $(`#c-name-${focusIdx}`); if (f) f.focus(); }
     }
-    const memoWrite = (id, text) => {
+    const memoWrite = (id, text, acct) => {
       const it = list.find(x => x.id === id); if (!it) return;
-      it.memo = text;
-      try { const sv = JSON.parse(saved); const si = sv.find(x => x.id === id); if (si) { si.memo = text; saved = JSON.stringify(sv); localStorage.setItem(KEY, saved); } } catch (e) {}
+      it.memo = text; if (acct) it.acct = acct;
+      try { const sv = JSON.parse(saved); const si = sv.find(x => x.id === id); if (si) { si.memo = text; if (acct) si.acct = acct; saved = JSON.stringify(sv); localStorage.setItem(KEY, saved); } } catch (e) {}
       render();
     };
     rowsC.addEventListener('input', e => {
@@ -1964,9 +2116,9 @@ body { font-size: 12.8px; }
       totals();
     });
     rowsC.addEventListener('click', e => {
-      const mb = e.target.closest('.memo'); if (mb) { openMemo(list[Number(mb.closest('.row').dataset.i)], memoWrite); return; }
+      const mb = e.target.closest('.memo'); if (mb) { openMemo(list[Number(mb.closest('.row').dataset.i)], memoWrite, kind === 'fixed'); return; }
       const ob = e.target.closest('.owner');
-      if (ob) { if (e.detail === 0) flipOwner(ob); else if (!(ownerHold && ownerHold.done)) toast('1초 동안 누르고 있으면 바뀌어요'); return; }
+      if (ob) { if (e.detail === 0) flipOwner(ob); else if (!(ownerHold && ownerHold.done)) toast('1초 동안 누르고 있으면 바뀌어요', $('#c-add'), 50); return; }
       const b = e.target.closest('.del'); if (!b) return;
       const i = Number(b.closest('.row').dataset.i), it = list[i], name = it.name || '항목';
       askDelete(name, !it.name.trim() && !it.amount && !it.memo, () => { list.splice(i, 1); render(); toast(`'${name}' 삭제 · 저장하면 반영돼요`); });
@@ -2004,7 +2156,7 @@ body { font-size: 12.8px; }
     $('#c-add').addEventListener('click', () => { list.push(normItem({ name: '', amount: 0 })); render(list.length - 1); });
     $('#c-revert').addEventListener('click', () => { list = JSON.parse(saved); render(); toast('이전 저장 내용으로 되돌렸어요'); });
     $('#c-save').addEventListener('click', () => {
-      list = list.filter(it => it.name.trim() || it.amount || it.memo).map(it => ({ id: it.id, name: it.name.trim(), amount: it.amount, memo: it.memo || '', owner: it.owner || 'bam' }));
+      list = list.filter(it => it.name.trim() || it.amount || it.memo || hasAcct(it)).map(it => ({ id: it.id, name: it.name.trim(), amount: it.amount, memo: it.memo || '', owner: it.owner || 'bam', acct: it.acct }));
       try { localStorage.setItem(KEY, JSON.stringify(list)); saved = JSON.stringify(list); render(); toast(LABEL[kind] + '을 저장했어요'); }
       catch (e) { render(); toast('이 화면에서는 저장할 수 없어요'); }
     });
@@ -2018,6 +2170,26 @@ body { font-size: 12.8px; }
       [list[i], list[j]] = [list[j], list[i]]; render(); rowsC.children[j].querySelector('.grip').focus();
     });
     render();
+
+    // 적금 자동 납입: 매월 1일이 지날 때마다 월 납입금을 금액에 더하고 바로 저장 (앱을 몇 달 안 열었으면 그 달 수만큼)
+    function applySavings() {
+      if (kind === 'fixed' && JSON.stringify(list) !== saved) return;   // 수정 중이면 나중에
+      let arr; try { arr = JSON.parse(localStorage.getItem(KEYS.fixed) || 'null'); } catch (e) { return; }
+      if (!Array.isArray(arr)) return;
+      const now = ymNow(); let added = 0, changed = false;
+      arr.forEach(it => {
+        const a = it && it.acct; if (!a || a.type !== 'sav' || !(a.monthly > 0)) return;
+        if (typeof a.last !== 'number') { a.last = now; changed = true; return; }
+        if (now > a.last) { const n = now - a.last; it.amount = (Number(it.amount) || 0) + a.monthly * n; a.last = now; added += n; changed = true; }
+      });
+      if (!changed) return;
+      try { localStorage.setItem(KEYS.fixed, JSON.stringify(arr)); } catch (e) { return; }
+      if (kind === 'fixed') { list = load('fixed'); saved = JSON.stringify(list); render(); } else totals();
+      if (added) toast(`적금 월 납입금 ${added}건을 자동으로 더했어요`);
+    }
+    applySavings();
+    setInterval(applySavings, 60 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) applySavings(); });
 
     // 유동 / 비유동 전환
     function setKind(k) {
