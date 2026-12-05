@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>*, *::before, *::after { box-sizing: border-box; } html, body { margin: 0; padding: 0; } [hidden] { display: none !important; } button, input, select, textarea { font: inherit; }</style>
+<style>html { background: #000; } *, *::before, *::after { box-sizing: border-box; } html, body { margin: 0; padding: 0; } [hidden] { display: none !important; } button, input, select, textarea { font: inherit; }</style>
 <title>밤토리&amp;도토리&#39;s 가계부</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -543,6 +543,29 @@ body { font-size: 12.8px; }
 </style>
 </head>
 <body>
+<!-- 로딩 화면: 통통 밤톨이 (파일 맨 앞에 두어 열자마자 보이고, 앱 준비가 끝나면 사라짐) -->
+<div id="boot" aria-label="불러오는 중" role="status" style="position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .3s">
+  <canvas id="boot-cv" width="36" height="40" style="width:108px;height:120px;image-rendering:pixelated"></canvas>
+  <div id="boot-t" style="color:#fff4d6;font:15px 'Jua','Apple SD Gothic Neo','Noto Sans KR',sans-serif;min-width:6.5em;text-align:left">불러오는 중</div>
+</div>
+<script>
+(function () {
+  var m = ['....K....', '...KBK...', '..KBBBK..', '.KBhBBBK.', 'KBhhBBBBK', 'KBBBBBBBK', 'KPPPPPPPK', '.KPPPPPK.', '..KKKKK..'];
+  var c = { B: '#7a3f1c', h: '#c47a3e', K: '#3a2216', P: '#e3c58e' };
+  var s = document.createElement('canvas'); s.width = 9; s.height = 9; var sx = s.getContext('2d');
+  m.forEach(function (r, y) { r.split('').forEach(function (ch, i) { if (c[ch]) { sx.fillStyle = c[ch]; sx.fillRect(i, y, 1, 1); } }); });
+  var cv = document.getElementById('boot-cv'), x = cv.getContext('2d'), t = document.getElementById('boot-t'), f = 0;
+  function d() {
+    x.imageSmoothingEnabled = false; x.clearRect(0, 0, 36, 40);
+    var up = Math.abs(Math.sin(f * .35)) * 16, sq = up < 2 ? 1 : 0, sw = 14 - Math.round(up / 3);
+    x.fillStyle = '#2a2a30'; x.fillRect(Math.round(18 - sw / 2), 37, sw, 2);
+    x.drawImage(s, 0, 0, 9, 9, 9 - sq, Math.round(18 - up) + sq * 2, 18 + sq * 2, 18 - sq * 2);
+    t.textContent = '불러오는 중' + '...'.slice(0, Math.floor(f / 5) % 4);
+    f++;
+  }
+  d(); window.__boot = setInterval(d, 110); window.__bootT = Date.now();
+})();
+</script>
 
 <h1 class="sr">밤토리&amp;도토리's 가계부</h1>
 
@@ -2538,6 +2561,13 @@ body { font-size: 12.8px; }
     ? Promise.all([document.fonts.load('38px "Do Hyeon"'), document.fonts.load('30px "Jua"')]).catch(() => {})
     : Promise.resolve();
   fontsReady.then(() => relayout());
+
+  // 로딩 화면 닫기: 준비가 끝나면 스르르 사라짐 (너무 짧게 깜빡이지 않게 최소 0.6초는 보여 줌)
+  const boot = document.getElementById('boot');
+  if (boot) setTimeout(() => {
+    boot.style.opacity = '0';
+    setTimeout(() => { clearInterval(window.__boot); boot.remove(); }, 320);
+  }, Math.max(0, 600 - (Date.now() - (window.__bootT || Date.now()))));
 })();
 </script>
 
