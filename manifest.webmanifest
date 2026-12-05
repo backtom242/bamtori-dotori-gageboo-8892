@@ -1,6 +1,8 @@
 {
- "name": "​",
+ "id": "./",
+ "name": "밤토리 도토리 가계부",
  "short_name": "밤도토리 가계부",
+ "description": "밤토리와 도토리의 고정비, 부부 자산, 집과 차 비용 계획을 한눈에 정리하는 가계부",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -8,6 +10,9 @@
  "background_color": "#000000",
  "theme_color": "#000000",
  "lang": "ko",
+ "dir": "ltr",
+ "categories": ["finance", "lifestyle"],
+ "prefer_related_applications": false,
  "icons": [
   {
    "src": "icon-192.png",
