@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>*, *::before, *::after { box-sizing: border-box; } html, body { margin: 0; padding: 0; } [hidden] { display: none !important; } button, input, select, textarea { font: inherit; }</style>
-<title>밤토리&amp;도토리's 가계부</title>
+<title>밤토리&amp;도토리&#39;s 가계부</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,7 +35,7 @@
 }
 html, body { height: 100%; }
 body {
-  background: var(--sky);
+  background: #121218;
   color: var(--cream);
   font-family: var(--f-ui);
   font-size: 16px;
@@ -63,10 +63,15 @@ canvas.px { display: block; image-rendering: pixelated; image-rendering: crisp-e
 
 /* ---------- Title screen ---------- */
 .screen { position: fixed; inset: 0; }
-#title { cursor: pointer; outline: none; }
+#title { cursor: pointer; outline: none; background: linear-gradient(#56b2ea 50%, #4e9a3b 50%); overflow: hidden; }
+/* 시작 화면은 갤럭시 S26+ 화면 크기(384×832, 19.5:9) 무대를 통째로 확대·축소 → 창 크기가 바뀌어도 배치가 그대로 */
+.stage { position: absolute; left: 50%; top: 50%; width: var(--sw, 384px); height: var(--sh, 832px); transform: translate(-50%, -50%) scale(var(--s, 1)); overflow: hidden; }
+/* 카테고리·각 페이지도 같은 비율로 확대·축소. 화면 비율이 다르면 무대를 그만큼 늘려 여백 없이 꽉 채움 */
+.page { inset: auto; left: 50%; top: 50%; width: var(--sw, 384px); height: var(--sh, 832px); transform: translate(-50%, -50%) scale(var(--s, 1)); }
 #title canvas { width: 100%; height: 100%; }
 .start {
   position: absolute;
+  max-width: 344px; margin-inline: auto;
   left: max(20px, env(safe-area-inset-left, 0px));
   right: max(20px, env(safe-area-inset-right, 0px));
   bottom: calc(28px + env(safe-area-inset-bottom, 0px));
@@ -96,13 +101,13 @@ canvas.px { display: block; image-rendering: pixelated; image-rendering: crisp-e
 .field.lock-in:focus { box-shadow: inset 0 0 0 2px var(--gold-d); }
 .lock-msg.err { color: #d0342c; }
 .dday {
-  position: absolute; left: 50%; top: 37%; transform: translateX(-50%);
+  position: absolute; left: 50%; top: calc(37% + 4 * var(--lp, 3.7px)); transform: translateX(-50%);
   display: flex; align-items: center; gap: 8px;
   font-family: var(--f-title); font-size: 26px; color: #fff;
   -webkit-text-stroke: 0; text-shadow: 2px 0 0 #5a321a, -2px 0 0 #5a321a, 0 2px 0 #5a321a, 0 -2px 0 #5a321a, 2px 2px 0 #5a321a, -2px 2px 0 #5a321a, 2px -2px 0 #5a321a, -2px -2px 0 #5a321a, 0 5px 0 #2f6a8c;
   white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums;
 }
-#title .dday .heart { width: 36px; height: 33px; flex: none; animation: beat 1.2s steps(2, start) infinite; }
+#title .dday .heart { width: 32.4px; height: 29.7px; flex: none; animation: beat 1.2s steps(2, start) infinite; }
 @keyframes beat { 50% { transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .dday .heart { animation: none; } }
 .ver {
@@ -235,11 +240,12 @@ canvas.ico { width: 27px; height: 27px; }
 .pg small { font-family: var(--f-ui); font-size: 14px; color: #d8efc9; margin-left: 6px; }
 .btn.small { min-height: 44px; font-size: 15px; padding: 8px 14px; }
 .fixed { padding: 16px 14px 14px; display: grid; gap: 10px; }
+/* 항목 입력 줄은 카드 안쪽 가로폭 전체(+ 항목 추가 버튼과 같은 폭)를 씁, 이름 칸이 남는 폭을 채움 */
 .cols { display: grid; grid-template-columns: 30px minmax(0, 1fr) 90px 30px; gap: 4px; align-items: stretch; }
 .cols4 { align-items: stretch; }
-#p4 .cols { grid-template-columns: 28px 30px minmax(0, 1fr) 98px 24px; }
+#p4 .cols { grid-template-columns: 30px 30px minmax(0, 1fr) 98px 24px; }
 #p4 .field.amt { font-size: 15px; padding-left: 6px; padding-right: 6px; }
-#p4 .grip { width: 28px; } #p4 .del { width: 24px; } #p4 .owner { width: 30px; }
+#p4 .grip { width: 30px; } #p4 .del { width: 24px; } #p4 .owner { width: 30px; }
 #p4 .cols.rows-head span:nth-child(2) { grid-column: 1 / 4; }
 #p4 .cols.rows-head span:nth-child(3) { grid-column: 4; text-align: right; }
 .owner { width: 32px; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center; background: #19213d; box-shadow: inset 0 0 0 2px #3d4c80; }
@@ -318,7 +324,7 @@ canvas.ico { width: 27px; height: 27px; }
 .direct { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
 .direct > span:first-child { white-space: nowrap; }
 .direct-box { display: flex; align-items: center; gap: 6px; color: var(--cream); min-width: 0; }
-.direct-box .field { width: 140px; max-width: 100%; color: var(--gold); }
+.direct-box .field { width: 120px; max-width: 100%; color: var(--gold); }
 .loanbox { display: grid; gap: 12px; padding: 12px; background: #19213d; box-shadow: inset 0 0 0 2px #3d4c80; }
 .direct-box .field.rate { width: 96px; color: #9cc8ff; }
 .gapmsg { margin: 0; font-size: 14px; line-height: 1.5; color: #ffe08a; }
@@ -336,12 +342,14 @@ canvas.ico { width: 27px; height: 27px; }
 
 /* ---------- Public housing gauge ---------- */
 .house { padding: 16px 18px 14px; display: grid; gap: 14px; }
+/* 기록 카드·카테고리 칩은 처음처럼 화면 안쪽 폭 전체 */
+.catbtn, .fixed, .house { width: 100%; justify-self: stretch; }
 .house h2 { margin: 0; font-weight: normal; }
 .readout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .readout > div { display: grid; gap: 2px; min-width: 0; }
 .readout .r { text-align: right; }
 .lbl { font-size: 14px; color: var(--muted); }
-.readout strong { font-family: var(--f-title); font-weight: normal; font-size: clamp(18px, 5.4vw, 23px); color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.readout strong { font-family: var(--f-title); font-weight: normal; font-size: 17px; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .readout .r strong { color: var(--cream); }
 .exact { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .gauge { position: relative; height: 66px; margin: 0 16px; touch-action: none; cursor: pointer; outline: none; }
@@ -403,6 +411,135 @@ canvas.ico { width: 27px; height: 27px; }
   .tri { animation: none; }
   .btn:active { transform: none; }
 }
+
+/* ---------- 글자 크기 80% (위 규칙과 같은 선택자·같은 순서로 덮어씁움) ---------- */
+body { font-size: 12.8px; }
+.start-main { font-size: 15.2px; }
+.start-sub { font-size: 11.2px; }
+.lock-lab { font-size: 13.6px; }
+.lock-in { font-size: 16px; }
+.btn.primary.lock-btn { font-size: 13.6px; }
+.lock-msg { font-size: 11.2px; }
+.dday { font-size: 20.8px; }
+.ver { font-size: 10.4px; }
+.bubble { font-size: 12px; }
+.eyebrow { font-size: 11.2px; }
+.ym { font-size: 17.6px; }
+.stat dt { font-size: 12px; }
+.stat dd { font-size: 16px; }
+.stat dd.none { font-size: 12.8px; }
+.btn { font-size: 13.6px; }
+.btn.primary { font-size: 16px; }
+.menu .btn { font-size: 12px; }
+.note { font-size: 10.4px; }
+.link { font-size: 12px; }
+.who-btn { font-size: 12.8px; }
+.cat-txt b { font-size: 16.8px; }
+.cat-txt small { font-size: 11.2px; }
+.chev { font-size: 11.2px; }
+.pg { font-size: 14.4px; }
+.pg small { font-size: 11.2px; }
+.btn.small { font-size: 12px; }
+#p4 .field.amt { font-size: 12px; }
+.subsum { font-size: 11.2px; }
+.subsum b { font-size: 12.8px; }
+.rows-head { font-size: 10.4px; }
+.field { font-size: 12.8px; }
+.mbox textarea.field { font-size: 12.8px; }
+.m-sub { font-size: 11.2px; }
+.del { font-size: 16px; }
+.btn.add { font-size: 12px; }
+.total.sub strong { font-size: 15.2px; }
+.total span { font-size: 12.8px; }
+.total small { font-size: 10.4px; }
+.total strong { font-size: 18.4px; }
+.dirty { font-size: 11.2px; }
+.grip { font-size: 16px; }
+.dep-line strong { font-size: 13.6px; }
+.subhead { font-size: 12.8px; }
+.subhead small { font-size: 10.4px; }
+.direct { font-size: 11.2px; }
+.gapmsg { font-size: 11.2px; }
+.cmp { font-size: 12px; }
+.cmp th { font-size: 10.4px; }
+.cmp tr.sel td:first-child::after { font-size: 8.8px; }
+.lbl { font-size: 11.2px; }
+.readout strong { font-size: 13.6px; }
+.exact { font-size: 10.4px; }
+.ticklabels span { font-size: 9.6px; }
+.ends { font-size: 10.4px; }
+.stats.compact .stat dd { font-size: 14.4px; }
+.stats.compact .stat dt { font-size: 11.2px; }
+.hint { font-size: 11.2px; }
+.edit { font-size: 10.4px; }
+.mbox .ym { font-size: 16.8px; }
+.m-range { font-size: 11.2px; }
+.m-field { font-size: 12.8px; }
+.m-field .field { font-size: 17.6px; }
+.m-err { font-size: 11.2px; }
+.m-btns .btn.primary { font-size: 14.4px; }
+.toast { font-size: 12px; }
+
+/* ---------- 카드 위·아래 버튼도 카드 가로폭(90%)에 맞춰 좌우 정렬 ---------- */
+.pager, .cat-head, .savebar, #btn-record { width: 100%; justify-self: stretch; }
+/* ---------- 카테고리 · 밤토리/도토리(유동/비유동) · 저장하기 버튼 80% 크기 ---------- */
+.pager .btn.small { min-height: 35px; padding: 6px 11px; font-size: 9.6px; }
+.who-btn { min-height: 35px; padding: 0 11px; font-size: 10.2px; }
+.savebar .btn.primary, #btn-record { min-height: 51px; font-size: 12.8px; gap: 8px; }
+#btn-record canvas.ico { width: 22px; height: 22px; }
+
+/* 카테고리 화면 제목 '카테고리' 키움 */
+.cat-head .eyebrow { margin: 0; font-weight: normal; font-size: 16px; }
+/* 저장하기 아래 '처음 화면으로'를 위로 당김 (부부 자산·고정비·필랑트 공통) */
+.savebar + .foot { margin-top: -18px; }
+/* 항목 줄의 금액 숫자를 왼쪽 항목 이름과 같은 글꼴·크기로 */
+.rows .field.amt, #p4 .rows .field.amt { font-family: var(--f-ui); font-size: 12.8px; }
+/* 항목 줄의 밤토리/도토리 그림을 아래 합계 줄 그림과 같은 16px로 */
+.owner canvas { width: 16px; height: 16px; }
+/* 버튼 안 글자 조금 키움 (버튼 크기는 그대로) */
+.pager .btn.small { font-size: 12.8px; }
+.who-btn { font-size: 12.8px; }
+.savebar .btn.primary, #btn-record { font-size: 15.2px; }
+.btn.add { font-size: 13.6px; }
+.edit { font-size: 12px; }
+.m-btns .btn { font-size: 14.4px; }
+.m-btns .btn.primary { font-size: 15.2px; }
+/* 부부 자산: 저장 안 한 변경이 없을 때는 빈 안내 줄을 숨겨 '처음 화면으로'를 저장하기 바로 아래로 */
+#p4 .savebar:has(.dirty[hidden]) .savefoot { display: none; }
+#p4 .savebar:has(.dirty[hidden]) + .foot { margin-top: -6px; }
+/* 항목 입력칸: 위아래 여백 대신 높이를 고정해 글자를 세로 가운데로 */
+/* Jua 글꼴은 글자가 줄 가운데보다 살짝 위에 그려져서, 위쪽에 3px을 더해 눈으로 보기에 가운데로 맞춤 */
+.rows .field { height: 30px; padding-top: 3px; padding-bottom: 0; line-height: normal; }
+/* 항목 줄의 이동하기·밤토리/도토리 버튼은 30×30 정사각형, 입력칸도 같은 30px 높이 */
+.rows .grip, .rows .owner { width: 30px; height: 30px; align-self: center; }
+.rows .namewrap { align-items: center; }
+/* 이동하기(≡) 버튼: 세 줄 2배, 1초 길게 눌러야 작동 */
+.grip { font-size: 0; line-height: 1; position: relative; touch-action: pan-y; -webkit-touch-callout: none; }
+/* ≡ 글자 대신 직접 그린 세 줄: 버튼 정가운데, 줄 간격 똑같이(줄 사이 3px) */
+.grip::before { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; transform: translate(-50%, -50%); background: currentColor; box-shadow: 0 -4.5px 0 currentColor, 0 4.5px 0 currentColor; }
+.owner { touch-action: pan-y; -webkit-touch-callout: none; }
+.owner.arming { background: var(--gold-d); transition: background 1s linear; }
+.grip.arming { background: var(--gold-d); color: var(--ink); transition: background 1s linear, color 1s linear; }
+.cat-txt small span { display: flex; align-items: center; white-space: nowrap; }
+.cat-txt small span + span { margin-top: 2px; }
+/* '직접 입력' 버튼: 글자는 옆 '보증금' 라벨과 같은 11.2px, 버튼은 글자에 딱 맞게(높이 17px, 좌우 여백 5px) */
+.edit { height: 17px; padding: 1px 5px 0; font-size: 11.2px; }
+/* 팝업창(메모·직접 입력·삭제 확인) 버튼 높이 52px → 40px */
+.m-btns .btn, .m-btns .btn.primary { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+/* 부부 자산 칩: 도토리(뒤, 오른쪽 위) + 밤토리(앞, 왼쪽 아래)를 격쳐서 */
+.icopair { position: relative; width: 30px; height: 30px; }
+.icopair canvas { position: absolute; width: 22px; height: 22px; }
+.icopair .back { right: -1px; top: 0; }
+.icopair .front { left: -1px; bottom: 0; }
+/* 요약 줄 앞 머리말 기호 · */
+.cat-txt small span::before { content: ''; flex: none; width: 3px; height: 3px; background: currentColor; margin: 0 6px 0 1px; transform: translateY(-1px); }
+/* 배경음악 켜기/끄기 버튼 (화면 왼쪽 위, 모든 화면 공통) */
+#bgm { position: fixed; z-index: 45; left: max(10px, env(safe-area-inset-left, 0px)); top: calc(8px + env(safe-area-inset-top, 0px)); width: 30px; height: 30px; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 16px; line-height: 1; color: var(--cream); background: rgba(31, 41, 72, .75); box-shadow: inset 0 0 0 2px var(--rim); display: grid; place-items: center; }
+#bgm.off { color: var(--muted); }
+#bgm.off::after { content: ''; position: absolute; width: 20px; height: 2px; background: #ff9a8a; transform: rotate(-45deg); }
+#bgm:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.rows.sorting .row.lift { filter: drop-shadow(0 6px 0 rgba(14, 19, 40, .55)); }
+.rows.sorting .row.lift .grip { background: var(--gold); color: var(--ink); }
 </style>
 </head>
 <body>
@@ -410,6 +547,7 @@ canvas.ico { width: 27px; height: 27px; }
 <h1 class="sr">밤토리&amp;도토리's 가계부</h1>
 
 <section id="title" class="screen" role="button" tabindex="0" aria-label="밤토리&amp;도토리's 가계부 시작하기">
+  <div class="stage" id="stage">
   <canvas id="cv-title" class="px" aria-hidden="true"></canvas>
   <div class="ver">v0.1</div>
   <div class="dday" aria-label="결혼한 지" hidden><canvas class="px heart" data-ico="heart" width="13" height="12" aria-hidden="true"></canvas><span id="dday-n">+1일</span></div>
@@ -424,14 +562,15 @@ canvas.ico { width: 27px; height: 27px; }
       <p class="lock-msg" id="lock-msg" aria-live="polite"></p>
     </form>
   </div>
+  </div>
 </section>
 
 <section id="cat" class="screen page" hidden>
   <div class="scene"><canvas id="cv-cat" class="px" aria-hidden="true"></canvas></div>
   <div class="home-body">
-    <div class="cat-head"><span class="eyebrow">카테고리</span><h2 class="ym">어떤 걸 볼까요?</h2></div>
+    <div class="cat-head"><h2 class="eyebrow">카테고리</h2></div>
     <button class="catbtn pxbox" id="go-p4">
-      <canvas class="ico px" data-ico="chest" width="9" height="9"></canvas>
+      <span class="icopair" aria-hidden="true"><canvas class="px back" data-ico="acorn" width="9" height="9"></canvas><canvas class="px front" data-ico="chest" width="9" height="9"></canvas></span>
       <span class="cat-txt"><b>부부 자산</b><small id="cat4-sum">우리가 가진 돈 정리</small></span>
       <span class="chev" aria-hidden="true">▶</span>
     </button>
@@ -597,7 +736,7 @@ canvas.ico { width: 27px; height: 27px; }
         <div class="stat"><dt>월세 절감</dt><dd class="plus" id="d-save">월 0원</dd></div>
         <div class="stat"><dt>연간 절감</dt><dd class="plus" id="d-year">0원</dd></div>
       </dl>
-      <p class="hint">밤송이를 끌면 천만 원 단위 눈금에 맞춰져요. 세부 금액은 직접 입력하세요. 보증금을 1,000만 원 더 내면 월세가 약 5만 5,840원 줄어요. (연 6.7% 전환 기준)</p>
+      <p class="hint">밤송이를 끌면 백만 원 단위로 움직여요. 세부 금액은 직접 입력하세요. 보증금을 1,000만 원 더 내면 월세가 약 5만 5,840원 줄어요. (연 6.7% 전환 기준)</p>
     </section>
     <section class="house pxbox" aria-labelledby="fund-h">
       <div class="month-head"><span class="eyebrow">보증금 마련</span><h2 class="ym" id="fund-h">자산 · 대출</h2></div>
@@ -636,7 +775,15 @@ canvas.ico { width: 27px; height: 27px; }
   </div>
 </section>
 
+<button id="bgm" type="button" aria-pressed="true" aria-label="배경음악 끄기">♪</button>
 <div class="toast pxbox" id="toast" role="status" hidden></div>
+<div class="modal" id="cmodal" hidden>
+  <div class="mbox pxbox" role="alertdialog" aria-modal="true" aria-labelledby="cm-title" aria-describedby="cm-sub">
+    <h2 class="ym" id="cm-title">삭제하시겠습니까?</h2>
+    <p class="m-sub" id="cm-sub"></p>
+    <div class="m-btns"><button class="btn" id="cm-cancel" type="button">취소</button><button class="btn primary" id="cm-ok" type="button">삭제</button></div>
+  </div>
+</div>
 <div class="modal" id="mmodal" hidden>
   <div class="mbox pxbox" role="dialog" aria-modal="true" aria-labelledby="mm-title">
     <h2 class="ym" id="mm-title">메모</h2>
@@ -842,13 +989,14 @@ canvas.ico { width: 27px; height: 27px; }
     return { cv: toCanvas(g), w: g.w, h: g.h };
   }
 
-  function bush(seed, flip) {
-    const g = G(38, 20), r = rng(seed), ox = 4;
+  // s: 크기 배율 (오른쪽 풀숲은 0.8)
+  function bush(seed, flip, s = 1) {
+    const g = G(Math.ceil(38 * s), Math.ceil(20 * s)), r = rng(seed), ox = 4 * s;
     const blobs = [[8, 12, 7, 6], [17, 10, 7, 7.5], [25, 13, 6, 5.5]];
-    const X = x => ox + (flip ? 30 - x : x);
-    blobs.forEach(([x, y, a, b]) => ell(g, X(x), y, a, b, '#3e8f3a'));
-    blobs.forEach(([x, y, a, b]) => ell(g, X(x) - 1.5, y - 1.5, a * .62, b * .58, '#56aa45'));
-    for (let i = 0; i < 10; i++) set(g, Math.floor(ox + 3 + r() * 24), Math.floor(5 + r() * 8), '#7cc860');
+    const X = x => ox + (flip ? 30 - x : x) * s;
+    blobs.forEach(([x, y, a, b]) => ell(g, X(x), y * s, a * s, b * s, '#3e8f3a'));
+    blobs.forEach(([x, y, a, b]) => ell(g, X(x) - 1.5 * s, (y - 1.5) * s, a * .62 * s, b * .58 * s, '#56aa45'));
+    for (let i = 0; i < 10; i++) set(g, Math.floor(ox + (3 + r() * 24) * s), Math.floor((5 + r() * 8) * s), '#7cc860');
     outline(g, '#24572a');
     return g;
   }
@@ -859,11 +1007,11 @@ canvas.ico { width: 27px; height: 27px; }
   }
 
   /* ---------- static background ---------- */
-  function buildBackground(W, H, gy, seed) {
+  function buildBackground(W, H, gy, seed, noSun) {
     const g = G(W, H), r = rng(seed);
     const sky = ['#56b2ea', '#74c4ef', '#96d5f3', '#bce6f6', '#ddf4f5'];
     for (let y = 0; y < gy; y++) for (let x = 0; x < W; x++) set(g, x, y, dither(sky, y / gy, x, y));
-    ell(g, W - 18, 16, 7, 7, '#fff4c2'); ell(g, W - 18, 16, 5, 5, '#ffe98a');
+    if (!noSun) { ell(g, W - 18, 16, 7, 7, '#fff4c2'); ell(g, W - 18, 16, 5, 5, '#ffe98a'); }
     for (let x = 0; x < W; x++) {
       const t1 = Math.round(gy - 13 - 4 * Math.sin(x * .06 + .5) - 2 * Math.sin(x * .15));
       for (let y = t1; y < gy; y++) set(g, x, y, y === t1 ? '#c6e9b2' : '#a7d99b');
@@ -876,7 +1024,7 @@ canvas.ico { width: 27px; height: 27px; }
     return { g, r };
   }
 
-  function decorateGround(g, r, W, H, gy, feetY, bottomFrac) {
+  function decorateGround(g, r, W, H, gy, feetY, bottomFrac, noLitter) {
     const ccx = W / 2, ccy = feetY - 1, crx = W * .44, cry = 7;
     for (let y = ccy - cry - 1; y <= ccy + cry + 1; y++) for (let x = 0; x < W; x++) {
       const dx = (x + .5 - ccx) / crx, dy = (y + .5 - ccy) / cry; const d = Math.sqrt(dx * dx + dy * dy);
@@ -892,6 +1040,19 @@ canvas.ico { width: 27px; height: 27px; }
       const x = Math.floor(2 + r() * (W - 4)), y = Math.floor(gy + 4 + r() * (H - gy - 7));
       const dx = (x - ccx) / crx, dy = (y - ccy) / cry; if (dx * dx + dy * dy < 1.3) continue;
       const [p, c] = fl[Math.floor(r() * fl.length)]; flower(g, x, y, p, c);
+    }
+    // 시작 화면: 바닥의 밤송이·도토리는 빼고 그 자리에 고양이 3마리(draw()에서 그림)
+    if (noLitter) {
+      // 고양이 사이사이에 밤송이 2개: 치즈·고등어 사이 아래, 고등어·삼색이 사이 위 (고양이는 그 앞에 그려짐)
+      const bb = burrG(1);
+      blit(g, bb, Math.round(W / 2 - 14), feetY + 28);
+      blit(g, bb, Math.round(W / 2 + 10), feetY + 2);
+      // 도토리 3개: 고양이들 아래쪽에 높이를 달리해 들쓭날쓭 (캐릭터·고양이에 가려지는 자리 없음을 확인함)
+      const ag = acornG();
+      blit(g, ag, Math.round(W / 2 - 40), feetY + 33);
+      blit(g, ag, Math.round(W / 2 + 8), feetY + 30);
+      blit(g, ag, Math.round(W / 2 + 44), feetY + 28);
+      blit(g, bush(3, false), 4, gy - 13); blit(g, bush(9, true, .8), W - 32, gy - 6); return;
     }
     // 꽃밭에 흩어진 도토리와 밤송이
     const ag = acornG(), bg = burrG(1);
@@ -963,8 +1124,8 @@ canvas.ico { width: 27px; height: 27px; }
     const hxL = Math.round(W / 2 - 36);
     for (let i = acornRects.length - 1; i >= 0; i--) { const [x, y, w] = acornRects[i]; if (x < hxL && y < feetY - 12) acornRects.splice(i, 1); }
     acornRects.forEach(([x, y]) => blit(g, ag, x, y));
-    blit(g, bush(3, false), -3, gy - 13);
-    blit(g, bush(9, true), W - 35, gy - 14);
+    blit(g, bush(3, false), 4, gy - 13);
+    blit(g, bush(9, true, .8), W - 32, gy - 6);   // 오른쪽 풀숲: 80% 크기, 오른쪽 끝·바닥 높이는 그대로
   }
 
   /* ---------- title lettering (font rasterised, then thresholded to pixels) ---------- */
@@ -976,7 +1137,7 @@ canvas.ico { width: 27px; height: 27px; }
     '리': ['.......##', '######.##', '######.##', '....##.##', '######.##', '######.##', '##.....##', '######.##', '######.##', '.......##', '.......##', '.........'],
     '도': ['.########.', '.########.', '.##.......', '.##.......', '.########.', '.########.', '..........', '....##....', '....##....', '##########', '##########', '..........'],
     '&': ['........', '..###...', '.##.##..', '.##.##..', '..###...', '.####.##', '##.####.', '##..##..', '.####.##', '........', '........', '........'],
-    "'": ['##', '##', '#.', '..', '..', '..', '..', '..', '..', '..', '..', '..'],
+    "'": ['.##', '.##', '..#', '.#.', '...', '...', '...', '...', '...', '...', '...', '...'],
     's': ['......', '......', '......', '......', '......', '.#####', '##....', '.####.', '....##', '#####.', '......', '......']
   };
   const PX_BIG = {
@@ -1107,8 +1268,92 @@ canvas.ico { width: 27px; height: 27px; }
     return m;
   }
 
+  // 날아가는 참새(옆모습, 오른쪽을 봄): 날개 위 / 가운데 / 아래 3컷
+  function sparrowSprites(small) {
+    const P = { s: '#8a5a34', c: '#f1dcb5', C: '#6b3f22', w: '#5e3b1f', L: '#c49a6c', e: '#1c120c', y: '#5a4a3a' };
+    // 뒤따르는 작은 참새 (9×6)
+    const smallFrames = [
+      ['..w......', '..ww..CC.', '.sssssCey', 'sscccccs.', '..cccc...', '.........'],
+      ['.........', '......CC.', '.sswLwCey', 'sscccccs.', '..cccc...', '.........'],
+      ['.........', '......CC.', '.sssssCey', 'sscwwccs.', '..cwcc...', '...w.....']
+    ];
+    if (small) return smallFrames.map(rows => {
+      const g = G(11, 8);
+      rows.forEach((row, y) => [...row].forEach((ch, x) => { if (P[ch]) set(g, x + 1, y + 1, P[ch]); }));
+      outline(g, C.K);
+      return toCanvas(g);
+    });
+    const frames = [
+      ['...ww.....', '...wLw....', '....ww.CC.', '..sssssCeC', 'ssssssssCy', '..cccccss.', '...cccc...', '..........'],
+      ['..........', '..........', '.......CC.', '..sssssCeC', 'ssswLwwsCy', '..cccccss.', '...cccc...', '..........'],
+      ['..........', '..........', '.......CC.', '..sssssCeC', 'ssssssssCy', '..ccwLwcs.', '...cwwcc..', '....ww....']
+    ];
+    return frames.map(rows => {
+      const g = G(12, 10);
+      rows.forEach((row, y) => [...row].forEach((ch, x) => { if (P[ch]) set(g, x + 1, y + 1, P[ch]); }));
+      outline(g, C.K);
+      return toCanvas(g);
+    });
+  }
+  const FLAP = [0, 1, 2, 1];
+  // 참새 2마리: y는 하늘 높이에 대한 비율, dx는 앞새와의 간격, ph는 날갯짓 박자 차이
+  // y: '가계부' 글자 아래 ~ '+99일' 위 사이 공간에서의 위치(0=위, 1=아래)
+  const BIRDS = [{ dx: 0, y: .15, ph: 0 }, { dx: -15, y: .85, ph: 3, small: true }];
+
+  // 시작 화면 해: 가운데 해 + 바깥으로 점점 엷어지는 도트 빛번짐 (R이 클수록 빛이 넓게 퍼짐)
+  function sunSprite(R) {
+    const N = 2 * R + 1, g = G(N, N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const d = Math.hypot(x - R, y - R);
+      if (d <= 5) set(g, x, y, '#ffe98a');
+      else if (d <= 7) set(g, x, y, '#fff4c2');
+      else if (d <= R) {
+        const t = 1 - (d - 7) / (R - 7);
+        if (t * t * .95 > bayer(x, y)) set(g, x, y, d < 10.5 ? '#fff6cf' : '#f4fbe6');
+      }
+    }
+    return toCanvas(g);
+  }
+
   /* ---------- scenes ---------- */
+  // 식빵 굽는(앞발을 접어 넣고 조는) 고양이. br=1이면 숨을 들이쉬어 몸이 살짝 부풀음
+  const CAT_HEAD = ['O.....O', 'OP...PO', 'OOOOOOO', 'OkkOkkO', 'OOOnOOO', 'OLLLLLO', '.OOOOO.'];
+  const CATS = [
+    { B: '#f0a24a', D: '#c97424', L: '#fbe3bd', pat: 'tabby' },   // 1 치즈
+    { B: '#9a8468', D: '#5e4d3a', L: '#e8dcc8', pat: 'tabby' },   // 2 고등어
+    { B: '#fbf6ec', D: '#fbf6ec', L: '#ffffff', pat: 'calico' }   // 4 삼색이
+  ];
+  function loafCat(c, br) {
+    const g = G(24, 16), P = (x, y, v) => set(g, x + 1, y + 1, v), at = (x, y) => get(g, x + 1, y + 1);
+    const inE = (x, y, cx, cy, rx, ry) => { const dx = (x + .5 - cx) / rx, dy = (y + .5 - cy) / ry; return dx * dx + dy * dy <= 1; };
+    for (let y = 0; y <= 12; y++) for (let x = 0; x < 22; x++) if (inE(x, y, 10, 10.5, 8.5, 5.4 + br * .5)) P(x, y, c.B);
+    for (let x = 2; x <= 17; x++) P(x, 12, c.B);
+    if (c.pat === 'tabby') for (let y = 0; y < 12; y++) for (let x = 0; x < 22; x++) if (at(x, y) === c.B && x % 3 === 1) P(x, y, c.D);
+    if (c.pat === 'calico') for (let y = 0; y < 14; y++) for (let x = 0; x < 22; x++) {
+      if (at(x, y) !== c.B) continue;
+      if (inE(x, y, 6, 9, 3.4, 2.6)) P(x, y, '#e8954a'); else if (inE(x, y, 11, 7.5, 2.4, 1.8)) P(x, y, '#2e2b2b');
+    }
+    for (let x = 2; x <= 10; x++) P(x, 12, c.pat === 'tabby' ? c.D : c.pat === 'calico' ? '#e8954a' : c.B);   // 몸 옆으로 두른 꼬리
+    P(16, 12, c.L); P(17, 12, c.L); P(18, 12, c.L);                                                          // 살짝 보이는 앞발
+    CAT_HEAD.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (ch === '.') return;
+      let v = ch === 'O' ? c.B : ch === 'L' ? c.L : ch === 'k' ? C.K : ch === 'n' ? '#e88a9a' : '#f2a0b0';
+      if (c.pat === 'calico' && ch === 'O' && x < 3 && y < 4) v = '#e8954a';
+      if (c.pat === 'calico' && ch === 'O' && x > 4 && y < 3) v = '#2e2b2b';
+      if (c.pat === 'tabby' && ch === 'O' && y === 2 && (x === 2 || x === 4)) v = c.D;
+      P(13 + x, 2 + y, v);
+    }));
+    outline(g, C.K);
+    return toCanvas(g);
+  }
+  const ZZ = ['zzzz', '..z.', '.z..', 'zzzz'];
+
   const SPR = {
+    sun: [sunSprite(14), sunSprite(16)],
+    cats: CATS.map(c => [loafCat(c, 0), loafCat(c, 1)]),
+    catsM: CATS.map(c => [mirror(loafCat(c, 0)), mirror(loafCat(c, 1))]),
+    sparrow: sparrowSprites(),
+    sparrowS: sparrowSprites(true),
     sq: [squirrel({ tail: 0 }), squirrel({ tail: 1 }), squirrel({ tail: 0, blink: true }), squirrel({ tail: 1, blink: true })].map(mirror),
     hh: [hedgehogStand(false), hedgehogStand(true), hedgehogStand(false)].map(mirror),
     acorn: acorn(),
@@ -1124,27 +1369,57 @@ canvas.ico { width: 27px; height: 27px; }
       const cw = Math.max(1, rect.width), ch = Math.max(1, rect.height);
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
       canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
-      const W = LW, H = opts.page ? Math.round(LW * PAGE_SCENE_H / Math.max(1, window.innerWidth)) : Math.max(40, Math.round(LW * ch / cw));
+      let W = LW, H;
+      if (opts.page) H = Math.round(LW * PAGE_SCENE_H / curW);
+      else {
+        // 시작 화면: 픽셀 크기를 '너비'와 '높이' 중 더 빡빡한 쪽에 맞춤 →
+        // 화면이 넓거나 낮아도 타이틀·캐릭터·해·참새가 S26+와 같은 비율로 들어가고, 남는 폭은 하늘·풀밭이 늘어남
+        const p = Math.min(cw / LW, ch / (LW * STAGE_H / STAGE_W));
+        W = Math.max(LW, Math.round(cw / p)); H = Math.max(40, Math.round(ch / p));
+      }
       const gy = Math.round(H * opts.gyR), feetY = Math.round(gy + (H - gy) * opts.feetR);
       Object.assign(S, { W, H, gy, feetY });
       S.off.width = W; S.off.height = H;
-      const { g, r } = buildBackground(W, H, gy, opts.seed);
-      decorateGround(g, r, W, H, gy, feetY, opts.bottomFrac);
+      const { g, r } = buildBackground(W, H, gy, opts.seed, opts.title);
+      decorateGround(g, r, W, H, gy, feetY, opts.bottomFrac, opts.title);
       S.bg = toCanvas(g);
       const cr = rng(opts.seed + 11);
-      S.clouds = SPR.clouds.map((c, i) => ({ c, x: cr() * W, y: Math.round(4 + i * (gy * .17) + cr() * 6), v: .09 + i * .03 }));
-      if (opts.title) S.title = titleSprite(W);
+      S.clouds = SPR.clouds.map((c, i) => ({ c, x: cr() * W, y: Math.round(4 + i * (gy * .17) + cr() * 6) - (opts.cloudUp || 0), v: .09 + i * .03 }));
+      if (opts.title) {
+        S.title = titleSprite(W);
+        // 그림 1픽셀이 화면에서 몇 px인지 (하트 +99일을 그림 픽셀 단위로 옮기는 데 씀)
+        $('#title').style.setProperty('--lp', (canvas.offsetWidth / W) + 'px');
+      }
     };
     S.draw = f => {
       const { W, H, gy, feetY } = S, o = S.off.getContext('2d');
       o.imageSmoothingEnabled = false;
       o.clearRect(0, 0, W, H);
       o.drawImage(S.bg, 0, 0);
+      if (opts.title && S.title) {
+        // 해: '가계부'의 '부' 오른쪽에, 빛번짐은 1초마다 살짝 넓어졌다 줄어듦
+        const tw = S.title.width, x0 = (W - tw) / 2, l2End = Math.round((tw - 60) / 2) + 60;
+        const cx = Math.min(W - 8, Math.round(x0 + l2End + 10)) - 4, cy = Math.round(H * opts.titleR + 36);
+        const sun = SPR.sun[Math.floor(f / 8) % 2], R = (sun.width - 1) / 2;
+        o.drawImage(sun, cx - R, cy - R);
+      }
       S.clouds.forEach(cl => {
         const span = W + cl.c.w;
         const x = Math.round((((cl.x + f * cl.v) % span) + span) % span - cl.c.w);
         o.drawImage(cl.c.cv, x, cl.y);
       });
+      if (opts.title) {
+        // 시작 화면: 참새 2마리가 왼쪽에서 오른쪽으로 날아감 (타이틀 글자 뒤로 지남)
+        const bw = SPR.sparrow[0].width, bh = SPR.sparrow[0].height, span = W + bw + 20, base = (f * .6) % span;
+        // 타이틀 아래끝과 결혼 D+ 표시(화면 높이 37%) 위끝 사이
+        const tBot = H * opts.titleR + (S.title ? S.title.height : 40) + 1, dTop = H * .37 + 4 - 1;
+        const lo = tBot, hi = Math.max(lo, dTop - bh);
+        BIRDS.forEach((b, i) => {
+          const s = (b.small ? SPR.sparrowS : SPR.sparrow)[FLAP[Math.floor((f + b.ph) / 2) % 4]];
+          o.drawImage(s, Math.round(base - bw + b.dx), Math.round(lo + (hi - lo) * b.y + Math.sin(f * .2 + i * 1.3) * .8));
+        });
+      }
+
       const sb = (Math.floor(f / 4) % 2), hb = (Math.floor((f + 4) / 4) % 2);
       const tail = Math.floor(f / 6) % 2, sBlink = f % 37 < 2, hBlink = (f + 17) % 43 < 2, spark = f % 28 < 3;
       const hx = Math.round(W / 2 - 36), sx = Math.round(W / 2 + 4);
@@ -1154,6 +1429,21 @@ canvas.ico { width: 27px; height: 27px; }
       // 두 캐릭터의 맨 아래 픽셀을 같은 땅 높이(feetY)에 맞춤
       o.drawImage(SPR.hh[hBlink ? 1 : 0], hx, feetY - 30 - hb);         // 서서 왕밤을 안은 고슴도치 (맨 아래 픽셀 30행, 다람쥐와 엇갈린 박자)
       o.drawImage(SPR.sq[tail + (sBlink ? 2 : 0)], sx, feetY - 29 - sb); // 다람쥐 (맨 아래 픽셀 29행)
+      if (opts.title) {
+        // 식빵 굽는 고양이 3마리를 풀밭에 들쓭날쓭: 치즈(왼쪽 아래), 고등어(고슴도치 앞, 왼쪽을 봄), 삼색이(오른쪽 더 아래)
+        // [x, y, 왼쪽을 보는지] — 그리는 순서는 위쪽(먼 곳) 고양이부터
+        const spots = [[Math.round(W / 2 - 44), feetY + 15, false], [Math.round(W / 2 - 15), feetY + 5, true], [Math.round(W / 2 + 21), feetY + 19, false]];
+        [1, 0, 2].forEach(i => {
+          const [cx, cy, flip] = spots[i];
+          o.drawImage((flip ? SPR.catsM : SPR.cats)[i][Math.floor((f + i * 3) / 6) % 2], cx, cy);
+          for (let n = 0; n < 2; n++) {
+            const t = ((f + i * 5 + n * 12) % 24) / 24; if (t > .85) continue;
+            const zx = Math.round((flip ? cx - 1 - t * 3 - n : cx + 21 + t * 3 + n)), zy = Math.round(cy + 1 - t * 8);
+            o.fillStyle = t < .6 ? '#ffffff' : '#dff2ff';
+            ZZ.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'z') o.fillRect(zx + x, zy + y, 1, 1); }));
+          }
+        });
+      }
       const c = S.ctx; c.imageSmoothingEnabled = false;
       c.drawImage(S.off, 0, 0, W, H, 0, 0, S.canvas.width, S.canvas.height);
       if (S.title) {
@@ -1171,7 +1461,8 @@ canvas.ico { width: 27px; height: 27px; }
   // 페이지 공통 장면: 새 페이지도 반드시 makePageScene으로 만들어 같은 다람쥐·고슴도치·배경 배치를 씀
   const makePageScene = cv => makeScene(cv, PAGE_SCENE);
   const homeScene = makePageScene($('#cv-home'));
-  const catScene = makePageScene($('#cv-cat'));
+  // 카테고리 화면만 구름을 6칸 위로
+  const catScene = makeScene($('#cv-cat'), Object.assign({}, PAGE_SCENE, { cloudUp: 6 }));
   const p1Scene = makePageScene($('#cv-p1'));
   const p4Scene = makePageScene($('#cv-p4'));
 
@@ -1220,7 +1511,24 @@ canvas.ico { width: 27px; height: 27px; }
   let active = 'title', frame = 0;
   const SCENES = { title: titleScene, cat: catScene, p1: p1Scene, p2: homeScene, p3: null, p4: p4Scene };
   const scene = () => SCENES[active];
-  function relayout() { const sc = scene(); if (!sc) return; sc.layout(); sc.draw(frame); }
+  const stageEl = $('#stage'), STAGE_W = 384, STAGE_H = 832;
+  let curW = STAGE_W;
+  var curS = 1;
+  function fitStage() {
+    // 비밀번호 입력 중 키보드 때문에 창이 줄어도 화면이 작아지지 않게 함
+    const ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+    // 화면 너비에 맞춰 모든 콘텐츠를 같은 비율로 확대·축소(너비 384 기준), 세로는 화면 높이만큼 채움.
+    // 가로로 널은 화면(눈힌 폰·태블릿)에서는 세로가 너무 낮아지지 않게(최소 640) 높이 기준으로 맞춤
+    const s = Math.min(innerWidth / STAGE_W, innerHeight / STAGE_H), r = document.documentElement.style;
+    curW = innerWidth / s; curS = s;
+    r.setProperty('--s', s);
+    // 확대·축소 후 소수점 반올림 때문에 화면 가장자리에 검은 줄이 비치지 않게, 무대를 사방으로 1px씩 더 크게
+    r.setProperty('--sw', ((innerWidth + 2) / s) + 'px');
+    r.setProperty('--sh', ((innerHeight + 2) / s) + 'px');
+  }
+  document.addEventListener('focusout', () => setTimeout(() => { fitStage(); relayout(); }, 300));
+  function relayout() { fitStage(); const sc = scene(); if (!sc) return; sc.layout(); sc.draw(frame); }
 
   setInterval(() => {
     if (document.hidden) return;
@@ -1254,6 +1562,8 @@ canvas.ico { width: 27px; height: 27px; }
   function show(name) {
     if (name === active) return;
     wipe(() => {
+      // 저장하지 않고 나가면 수정 중이던 내용은 버리고 저장된 내용으로 되돌림
+      try { const leave = RESET[active]; if (leave) leave(); } catch (e) {}
       Object.entries(SCREENS).forEach(([k, el]) => { el.hidden = k !== name; });
       active = name;
       if (name === 'cat') catSummary();
@@ -1306,25 +1616,69 @@ canvas.ico { width: 27px; height: 27px; }
       if (err.message === 'wrong') { lockIn.value = ''; lockIn.focus(); }
     }
   });
-  titleEl.addEventListener('click', () => { if (!locked) show('cat'); });
-  titleEl.addEventListener('keydown', e => { if (locked) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show('cat'); } });
-  $('#go-p1').addEventListener('click', () => show('p1'));
-  $('#go-p4').addEventListener('click', () => show('p4'));
-  $('#go-p2').addEventListener('click', () => show('p2'));
-  $('#go-p3').addEventListener('click', () => show('p3'));
-  document.querySelectorAll('.back-cat').forEach(b => b.addEventListener('click', () => show('cat')));
+  /* ---------- 화면 이동 기록: 폰의 뒤로가기로 이전 화면으로 ---------- */
+  // 처음 화면(0) → 카테고리(1) → 각 페이지(2). 안으로 들어갈 때마다 #이름을 기록에 남김
+  const DEPTH = { title: 0, cat: 1, p1: 2, p2: 2, p3: 2, p4: 2 };
+  const fromHash = () => { const h = location.hash.slice(1); return Object.prototype.hasOwnProperty.call(DEPTH, h) ? h : 'title'; };
+  function nav(name) {
+    if (name === active) return;
+    if (DEPTH[name] > DEPTH[active]) { location.hash = name; return; }   // 안으로: 기록 추가
+    // 밖으로: 먼저 뒤로가기처럼 기록을 되돌리고,
+    // 화면(앱 안 미리보기 등)이 그걸 막아 반응이 없으면 직접 이동
+    const want = name;
+    try { history.go(DEPTH[name] - DEPTH[active]); } catch (e) {}
+    setTimeout(() => {
+      if (fromHash() === want) return;
+      try { location.replace(want === 'title' ? '#' : '#' + want); } catch (e) {}
+      show(want);
+    }, 250);
+  }
+  window.addEventListener('hashchange', () => {
+    try { closeModal(); closeMemo(); closeConfirm(); } catch (e) {}
+    const to = fromHash();
+    if (locked && to !== 'title') return;
+    show(to);
+  });
+  // 새로 열 때는 항상 처음 화면에서 시작
+  if (location.hash && location.hash !== '#') { try { location.replace('#'); } catch (e) {} }
+  titleEl.addEventListener('click', () => { if (!locked) nav('cat'); });
+  titleEl.addEventListener('keydown', e => { if (locked) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nav('cat'); } });
+  $('#go-p1').addEventListener('click', () => nav('p1'));
+  $('#go-p4').addEventListener('click', () => nav('p4'));
+  $('#go-p2').addEventListener('click', () => nav('p2'));
+  $('#go-p3').addEventListener('click', () => nav('p3'));
+  document.querySelectorAll('.back-cat').forEach(b => b.addEventListener('click', () => nav('cat')));
+  // 카테고리 칩 아래 요약: 항목마다 한 줄씩 (중간에서 애매하게 줄바꿈되지 않게)
+  function setLines(el, parts) {
+    el.replaceChildren(...parts.map(t => { const s = document.createElement('span'); s.textContent = t; return s; }));
+  }
   function catSummary() {
     try {
       const sumOf = l => l.reduce((a, it) => a + (it.amount || 0), 0);
       const bam = who === 'bam' ? JSON.parse(savedJSON) : loadFixed('bam');
       const dot = who === 'do' ? JSON.parse(savedJSON) : loadFixed('do');
-      $('#cat1-sum').textContent = `밤토리 월 ${fmt(sumOf(bam))}원 · 도토리 월 ${fmt(sumOf(dot))}원`;
-      $('#cat2-sum').textContent = `보증금 ${kor(dep)} · 월세 ${kor(rentOf(dep))}`;
+      setLines($('#cat1-sum'), [`밤토리 월 ${fmt(sumOf(bam))}원`, `도토리 월 ${fmt(sumOf(dot))}원`]);
+      setLines($('#cat2-sum'), [`보증금 ${kor(dep)}`, `월세 ${kor(rentOf(dep))}`]);
     } catch (e) {}
   }
-  document.querySelectorAll('.to-title').forEach(b => b.addEventListener('click', () => show('title')));
+  document.querySelectorAll('.to-title').forEach(b => b.addEventListener('click', () => nav('title')));
 
 
+
+  /* ---------- 삭제 확인 팝업 ---------- */
+  // ✕를 누르면 바로 지우지 않고 한 번 더 물어봄. 이름·금액·메모가 모두 빈 줄은 묻지 않고 바로 지움
+  let cmYes = null;
+  function askDelete(name, isEmpty, onYes, saveWord) {
+    if (isEmpty) { onYes(); return; }
+    $('#cm-sub').textContent = `'${name}' 항목을 지워요. ${saveWord || '저장하기'}를 눌러야 최종 반영돼요.`;
+    cmYes = onYes; $('#cmodal').hidden = false;
+    setTimeout(() => $('#cm-cancel').focus(), 30);
+  }
+  function closeConfirm() { $('#cmodal').hidden = true; cmYes = null; }
+  $('#cm-cancel').addEventListener('click', closeConfirm);
+  $('#cm-ok').addEventListener('click', () => { const f = cmYes; closeConfirm(); if (f) f(); });
+  $('#cmodal').addEventListener('click', e => { if (e.target.id === 'cmodal') closeConfirm(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cmodal').hidden) closeConfirm(); });
 
   let tt;
   function toast(msg) {
@@ -1423,10 +1777,12 @@ canvas.ico { width: 27px; height: 27px; }
     const mb = e.target.closest('.memo');
     if (mb) { openMemo(fixed[Number(mb.closest('.row').dataset.i)]); return; }
     const b = e.target.closest('.del'); if (!b) return;
-    const i = Number(b.closest('.row').dataset.i);
-    const name = fixed[i].name || '항목';
-    fixed.splice(i, 1); renderRows();
-    toast(`'${name}' 삭제 · 저장하면 반영돼요`);
+    const i = Number(b.closest('.row').dataset.i), it = fixed[i];
+    const name = it.name || '항목';
+    askDelete(name, !it.name.trim() && !it.amount && !it.memo, () => {
+      fixed.splice(i, 1); renderRows();
+      toast(`'${name}' 삭제 · 저장하면 반영돼요`);
+    });
   });
   $('#add-row').addEventListener('click', () => { fixed.push(normItem({ name: '', amount: 0 })); renderRows(fixed.length - 1); });
   $('#revert').addEventListener('click', () => { fixed = JSON.parse(savedJSON); renderRows(); toast('이전 저장 내용으로 되돌렸어요'); });
@@ -1442,35 +1798,66 @@ canvas.ico { width: 27px; height: 27px; }
       toast('이 화면에서는 저장할 수 없어요');
     }
   });
-  // 순서 바꾸기: 손잡이를 누른 채 끌기
-  let drag = null;
-  rowsEl.addEventListener('pointerdown', e => {
-    const g = e.target.closest('.grip'); if (!g) return;
-    e.preventDefault();
-    const li = g.closest('.row');
-    drag = { li, order: [...rowsEl.children] };
-    li.classList.add('lift');
-    try { rowsEl.setPointerCapture(e.pointerId); } catch (err) {}
-  });
-  rowsEl.addEventListener('pointermove', e => {
-    if (!drag) return;
-    const sc = $('#p1');
-    if (e.clientY < 70) sc.scrollTop -= 10; else if (e.clientY > innerHeight - 70) sc.scrollTop += 10;
-    const others = [...rowsEl.children].filter(el => el !== drag.li);
-    let before = null;
-    for (const el of others) { const r = el.getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { before = el; break; } }
-    if (before !== drag.li.nextElementSibling || (!before && rowsEl.lastElementChild !== drag.li)) rowsEl.insertBefore(drag.li, before);
-  });
-  function endRowDrag() {
-    if (!drag) return;
-    const order = [...rowsEl.children].map(el => Number(el.dataset.i));
-    const moved = order.some((v, i) => v !== i);
-    drag.li.classList.remove('lift'); drag = null;
-    if (moved) { fixed = order.map(i => fixed[i]); renderRows(); }
+  // 순서 바꾸기: 손잡이(≡)를 1초 동안 누르고 있으면 그 줄이 떠올라 손가락을 따라 움직이고, 놓으면 그 자리에 들어감.
+  // 1초가 되기 전에 손가락을 움직이면(스크롤) 취소됨.
+  function sortable(listEl, scrollEl, onDone) {
+    const HOLD = 1000;
+    let st = null;
+    const cleanup = () => {
+      if (!st) return null;
+      const was = st; st = null;
+      clearTimeout(was.timer);
+      was.g.classList.remove('arming');
+      was.li.classList.remove('lift'); was.li.style.transform = '';
+      listEl.classList.remove('sorting');
+      try { listEl.releasePointerCapture(was.id); } catch (err) {}
+      return was;
+    };
+    const move = y => {
+      const li = st.li, s = curS || 1, sc0 = scrollEl.scrollTop;
+      if (y < 90) scrollEl.scrollTop -= 8; else if (y > innerHeight - 90) scrollEl.scrollTop += 8;
+      st.startY -= (scrollEl.scrollTop - sc0) * s;
+      let before = null;
+      for (const el of listEl.children) { if (el === li) continue; const r = el.getBoundingClientRect(); if (y < r.top + r.height / 2) { before = el; break; } }
+      if (before !== li.nextElementSibling) { const t0 = li.offsetTop; listEl.insertBefore(li, before); st.startY += (li.offsetTop - t0) * s; }
+      li.style.transform = `translateY(${(y - st.startY) / s}px) scale(1.03)`;
+    };
+    listEl.addEventListener('contextmenu', e => { if (e.target.closest('.grip')) e.preventDefault(); });
+    listEl.addEventListener('pointerdown', e => {
+      const g = e.target.closest('.grip'); if (!g || st) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const li = g.closest('.row');
+      st = { li, g, id: e.pointerId, x0: e.clientX, y0: e.clientY, y: e.clientY, active: false, init: [...listEl.children].map(el => el.dataset.i).join() };
+      g.classList.add('arming');
+      try { listEl.setPointerCapture(e.pointerId); } catch (err) {}
+      st.timer = setTimeout(() => {
+        if (!st) return;
+        st.active = true; st.startY = st.y;
+        g.classList.remove('arming'); li.classList.add('lift'); listEl.classList.add('sorting');
+        try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
+        move(st.y);
+      }, HOLD);
+    });
+    listEl.addEventListener('pointermove', e => {
+      if (!st || e.pointerId !== st.id) return;
+      st.y = e.clientY;
+      if (!st.active) { if (Math.hypot(e.clientX - st.x0, e.clientY - st.y0) > 10) cleanup(); return; }
+      e.preventDefault(); move(e.clientY);
+    });
+    const end = e => {
+      if (!st || (e && e.pointerId !== st.id)) return;
+      const was = cleanup();
+      if (!was || !was.active) return;
+      const order = [...listEl.children].map(el => Number(el.dataset.i));
+      if (order.join() !== was.init) onDone(order);
+    };
+    listEl.addEventListener('pointerup', end);
+    listEl.addEventListener('pointercancel', end);
+    listEl.addEventListener('lostpointercapture', end);
+    // 떠오른 뒤에는 화면이 스크롤되지 않고 줄만 움직이게
+    listEl.addEventListener('touchmove', e => { if (st && st.active) e.preventDefault(); }, { passive: false });
   }
-  rowsEl.addEventListener('pointerup', endRowDrag);
-  rowsEl.addEventListener('pointercancel', endRowDrag);
-  rowsEl.addEventListener('lostpointercapture', endRowDrag);
+  sortable(rowsEl, $('#p1'), order => { fixed = order.map(i => fixed[i]); renderRows(); });
   rowsEl.addEventListener('keydown', e => {
     const g = e.target.closest('.grip'); if (!g || !(e.key === 'ArrowUp' || e.key === 'ArrowDown')) return;
     e.preventDefault();
@@ -1496,6 +1883,7 @@ canvas.ico { width: 27px; height: 27px; }
   }
   document.querySelectorAll('#p1 .who-btn').forEach(b => b.addEventListener('click', () => setWho(b.dataset.who)));
 
+  var resetCouple = null;
   /* ---------- 부부 자산: 고정비와 같은 방식의 목록 ---------- */
   (function coupleAssets() {
     // 유동 자산(기존 데이터, 기본) / 비유동 자산을 따로 저장
@@ -1508,6 +1896,7 @@ canvas.ico { width: 27px; height: 27px; }
     const load = k => { let l = DEFAULTS[k].map(normItem); try { const a = JSON.parse(localStorage.getItem(KEYS[k]) || 'null'); if (Array.isArray(a)) l = a.filter(o => o && typeof o.name === 'string').map(normItem); } catch (e) {} return l; };
     let list = load('liquid');
     let saved = JSON.stringify(list);
+    resetCouple = () => { list = JSON.parse(saved); render(); };
     function totals() {
       const sum = list.reduce((a, it) => a + (it.amount || 0), 0);
       $('#c-sum').textContent = fmt(sum) + '원';
@@ -1521,7 +1910,8 @@ canvas.ico { width: 27px; height: 27px; }
       if (c4) {
         const sumOf = l => l.reduce((a, it) => a + (it.amount || 0), 0);
         const liq = sumOf(kind === 'liquid' ? JSON.parse(saved) : load('liquid')), non = sumOf(kind === 'fixed' ? JSON.parse(saved) : load('fixed'));
-        c4.textContent = (liq || non) ? `유동 ${fmt(liq)}원 · 비유동 ${fmt(non)}원` : '우리가 가진 돈 정리';
+        if (liq || non) setLines(c4, [`유동 ${fmt(liq)}원`, `비유동 ${fmt(non)}원`]);
+        else c4.textContent = '우리가 가진 돈 정리';
       }
       $('#c-empty').textContent = EMPTY[kind];
     }
@@ -1553,11 +1943,41 @@ canvas.ico { width: 27px; height: 27px; }
     rowsC.addEventListener('click', e => {
       const mb = e.target.closest('.memo'); if (mb) { openMemo(list[Number(mb.closest('.row').dataset.i)], memoWrite); return; }
       const ob = e.target.closest('.owner');
-      if (ob) { const i = Number(ob.closest('.row').dataset.i); list[i].owner = list[i].owner === 'do' ? 'bam' : 'do'; render(); rowsC.children[i].querySelector('.owner').focus(); toast(list[i].owner === 'do' ? '도토리 자산으로 바꿨어요' : '밤토리 자산으로 바꿨어요'); return; }
+      if (ob) { if (e.detail === 0) flipOwner(ob); else if (!(ownerHold && ownerHold.done)) toast('1초 동안 누르고 있으면 바뀌어요'); return; }
       const b = e.target.closest('.del'); if (!b) return;
-      const i = Number(b.closest('.row').dataset.i), name = list[i].name || '항목';
-      list.splice(i, 1); render(); toast(`'${name}' 삭제 · 저장하면 반영돼요`);
+      const i = Number(b.closest('.row').dataset.i), it = list[i], name = it.name || '항목';
+      askDelete(name, !it.name.trim() && !it.amount && !it.memo, () => { list.splice(i, 1); render(); toast(`'${name}' 삭제 · 저장하면 반영돼요`); });
     });
+    // 밤토리/도토리 버튼: 1초 동안 누르고 있어야 바뀜 (키보드 Enter/Space는 바로)
+    function flipOwner(ob) {
+      const i = Number(ob.closest('.row').dataset.i);
+      list[i].owner = list[i].owner === 'do' ? 'bam' : 'do'; render();
+      rowsC.children[i].querySelector('.owner').focus();
+      toast(list[i].owner === 'do' ? '도토리 자산으로 바꿨어요' : '밤토리 자산으로 바꿨어요');
+    }
+    let ownerHold = null;
+    const ownerCancel = () => { if (!ownerHold) return; clearTimeout(ownerHold.timer); ownerHold.ob.classList.remove('arming'); const h = ownerHold; setTimeout(() => { if (ownerHold === h) ownerHold = null; }, 0); };
+    rowsC.addEventListener('contextmenu', e => { if (e.target.closest('.owner')) e.preventDefault(); });
+    rowsC.addEventListener('pointerdown', e => {
+      const ob = e.target.closest('.owner'); if (!ob) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      ownerCancel();
+      const h = { ob, id: e.pointerId, x0: e.clientX, y0: e.clientY };
+      ownerHold = h;
+      ob.classList.add('arming');
+      h.timer = setTimeout(() => {
+        if (ownerHold !== h) return;
+        ob.classList.remove('arming');
+        try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
+        flipOwner(ob);
+        h.done = true;
+      }, 1000);
+    });
+    rowsC.addEventListener('pointermove', e => {
+      const h = ownerHold; if (!h || h.done || e.pointerId !== h.id) return;
+      if (Math.hypot(e.clientX - h.x0, e.clientY - h.y0) > 10) { clearTimeout(h.timer); h.ob.classList.remove('arming'); ownerHold = null; }
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => rowsC.addEventListener(t, e => { if (ownerHold && e.pointerId === ownerHold.id) ownerCancel(); }));
     $('#c-add').addEventListener('click', () => { list.push(normItem({ name: '', amount: 0 })); render(list.length - 1); });
     $('#c-revert').addEventListener('click', () => { list = JSON.parse(saved); render(); toast('이전 저장 내용으로 되돌렸어요'); });
     $('#c-save').addEventListener('click', () => {
@@ -1565,27 +1985,8 @@ canvas.ico { width: 27px; height: 27px; }
       try { localStorage.setItem(KEY, JSON.stringify(list)); saved = JSON.stringify(list); render(); toast(LABEL[kind] + '을 저장했어요'); }
       catch (e) { render(); toast('이 화면에서는 저장할 수 없어요'); }
     });
-    // 순서 바꾸기
-    let drag = null;
-    rowsC.addEventListener('pointerdown', e => {
-      const g = e.target.closest('.grip'); if (!g) return;
-      e.preventDefault(); const li = g.closest('.row'); drag = { li }; li.classList.add('lift');
-      try { rowsC.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-    rowsC.addEventListener('pointermove', e => {
-      if (!drag) return;
-      const sc = $('#p4'); if (e.clientY < 70) sc.scrollTop -= 10; else if (e.clientY > innerHeight - 70) sc.scrollTop += 10;
-      const others = [...rowsC.children].filter(el => el !== drag.li); let before = null;
-      for (const el of others) { const r = el.getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { before = el; break; } }
-      if (before !== drag.li.nextElementSibling || (!before && rowsC.lastElementChild !== drag.li)) rowsC.insertBefore(drag.li, before);
-    });
-    const endDrag = () => {
-      if (!drag) return;
-      const order = [...rowsC.children].map(el => Number(el.dataset.i));
-      drag.li.classList.remove('lift'); drag = null;
-      if (order.some((v, i) => v !== i)) { list = order.map(i => list[i]); render(); }
-    };
-    rowsC.addEventListener('pointerup', endDrag); rowsC.addEventListener('pointercancel', endDrag); rowsC.addEventListener('lostpointercapture', endDrag);
+    // 순서 바꾸기 (손잡이 1초 길게 누르기)
+    sortable(rowsC, $('#p4'), order => { list = order.map(i => list[i]); render(); });
     rowsC.addEventListener('keydown', e => {
       const g = e.target.closest('.grip'); if (!g || !(e.key === 'ArrowUp' || e.key === 'ArrowDown')) return;
       e.preventDefault();
@@ -1624,9 +2025,10 @@ canvas.ico { width: 27px; height: 27px; }
   let dep = HS.min;
   try { const s = Number(localStorage.getItem('acorn.house.deposit')); if (s > 0) dep = Math.min(HS.max, Math.max(HS.min, s)); } catch (e) {}
   // 천만 원 단위 눈금으로 맞추기 (양 끝값 포함)
+  // 게이지를 끌 때 백만 원 단위로 맞춤 (양 끝값은 그대로 고를 수 있음)
   function snap10(v, lo, hi) {
-    const c = [lo, hi];
-    for (let t = Math.ceil(lo / 1e7) * 1e7; t < hi; t += 1e7) if (t > lo) c.push(t);
+    const c = [lo, hi], g = Math.round(v / 1e6) * 1e6;
+    if (g > lo && g < hi) c.push(g);
     return c.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a, lo);
   }
   function shortWon(v) {
@@ -1796,9 +2198,11 @@ canvas.ico { width: 27px; height: 27px; }
   });
   assetsEl.addEventListener('click', e => {
     const b = e.target.closest('.del'); if (!b) return;
-    const i = Number(b.closest('.row').dataset.i), name = assets[i].name || '자산';
-    assets.splice(i, 1); renderAssets();
-    toast(`'${name}' 삭제했어요`);
+    const i = Number(b.closest('.row').dataset.i), it = assets[i], name = it.name || '자산';
+    askDelete(name, !it.name.trim() && !it.amount, () => {
+      assets.splice(i, 1); renderAssets();
+      toast(`'${name}' 삭제 · 기록하면 반영돼요`);
+    }, '기록하기');
   });
   $('#add-asset').addEventListener('click', () => { assets.push({ name: '', amount: 0 }); renderAssets(assets.length - 1); });
 
@@ -1843,6 +2247,17 @@ canvas.ico { width: 27px; height: 27px; }
     validate: n => n > dep ? '내 자산은 보증금보다 클 수 없어요' : '',
     apply: n => { own = n; try { localStorage.setItem('acorn.house.own', String(own)); } catch (err) {} fundSync(); toast('내 자산을 바꿨어요'); }
   }));
+  // 주택 페이지: 마지막으로 기록한 내용으로 되돌리기
+  function houseReset() {
+    let d = HS.min;
+    try { const s = Number(localStorage.getItem('acorn.house.deposit')); if (s > 0) d = Math.min(HS.max, Math.max(HS.min, s)); } catch (e) {}
+    own = 0; try { const o = Number(localStorage.getItem('acorn.house.own')); if (o > 0) own = o; } catch (e) {}
+    rateStr = ''; try { const v = localStorage.getItem('acorn.loan.rate'); if (v !== null) rateStr = v; } catch (e) {}
+    $('#f-rate').value = rateStr;
+    assets = []; try { const a = JSON.parse(localStorage.getItem('acorn.assets.v1') || 'null'); if (Array.isArray(a)) assets = a.filter(x => x && typeof x.name === 'string').map(x => ({ name: x.name, amount: Math.max(0, Number(x.amount) || 0) })); } catch (e) {}
+    renderAssets();
+    setDep(d, false, true);
+  }
   fundReady = true;
   renderAssets();
   fundSync();
@@ -1879,12 +2294,13 @@ canvas.ico { width: 27px; height: 27px; }
     carItems = carItems.filter((it, i) => i === 0 || it.name.trim() || it.amount).map(it => ({ name: it.name.trim(), amount: it.amount }));
     renderCarRows(); carPersist();
   });
-  $('#car-revert').addEventListener('click', () => {
+  function carReset() {
     const o = JSON.parse(carSaved);
     carItems = o.items; carTax = o.tax; carBond = o.bond || 0; carDown = o.down; carRate = o.rate; carMonths = o.months;
     $('#car-tax').value = carTax ? fmt(carTax) : ''; $('#car-bond').value = carBond ? fmt(carBond) : ''; $('#i-rate').value = carRate; $('#i-months').value = String(carMonths);
-    renderCarRows(); carSave(); toast('이전 저장 내용으로 되돌렸어요');
-  });
+    renderCarRows(); carSave();
+  }
+  $('#car-revert').addEventListener('click', () => { carReset(); toast('이전 저장 내용으로 되돌렸어요'); });
   const carPrice = () => carItems.reduce((a, x) => a + (x.amount || 0), 0);
   const carRowsEl = $('#car-rows');
   const carTrimEl = $('#car-trim');
@@ -1917,30 +2333,8 @@ canvas.ico { width: 27px; height: 27px; }
     carSave(); carSync();
   }
   carTrimEl.addEventListener('input', carInput);
-  // 옵션 순서 바꾸기 (손잡이 끌기)
-  let cdrag = null;
-  carRowsEl.addEventListener('pointerdown', e => {
-    const gBtn = e.target.closest('.grip'); if (!gBtn) return;
-    e.preventDefault();
-    const li = gBtn.closest('.row'); cdrag = { li }; li.classList.add('lift');
-    try { carRowsEl.setPointerCapture(e.pointerId); } catch (err) {}
-  });
-  carRowsEl.addEventListener('pointermove', e => {
-    if (!cdrag) return;
-    const sc = $('#p3');
-    if (e.clientY < 70) sc.scrollTop -= 10; else if (e.clientY > innerHeight - 70) sc.scrollTop += 10;
-    const others = [...carRowsEl.children].filter(el => el !== cdrag.li);
-    let before = null;
-    for (const el of others) { const r = el.getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { before = el; break; } }
-    if (before !== cdrag.li.nextElementSibling || (!before && carRowsEl.lastElementChild !== cdrag.li)) carRowsEl.insertBefore(cdrag.li, before);
-  });
-  function endCarDrag() {
-    if (!cdrag) return;
-    const order = [...carRowsEl.children].map(el => Number(el.dataset.i));
-    cdrag.li.classList.remove('lift'); cdrag = null;
-    if (order.some((v, i) => v !== i + 1)) { carItems = [carItems[0], ...order.map(i => carItems[i])]; carSave(); renderCarRows(); }
-  }
-  carRowsEl.addEventListener('pointerup', endCarDrag); carRowsEl.addEventListener('pointercancel', endCarDrag); carRowsEl.addEventListener('lostpointercapture', endCarDrag);
+  // 옵션 순서 바꾸기 (손잡이 1초 길게 누르기)
+  sortable(carRowsEl, $('#p3'), order => { carItems = [carItems[0], ...order.map(i => carItems[i])]; carSave(); renderCarRows(); });
   carRowsEl.addEventListener('keydown', e => {
     const gBtn = e.target.closest('.grip'); if (!gBtn || !(e.key === 'ArrowUp' || e.key === 'ArrowDown')) return;
     e.preventDefault();
@@ -1953,9 +2347,11 @@ canvas.ico { width: 27px; height: 27px; }
   carRowsEl.addEventListener('input', carInput);
   carRowsEl.addEventListener('click', e => {
     const b = e.target.closest('.del'); if (!b) return;
-    const i = Number(b.closest('.row').dataset.i), name = carItems[i].name || '옵션';
-    carItems.splice(i, 1); carSave(); renderCarRows();
-    toast(`'${name}' 삭제했어요`);
+    const i = Number(b.closest('.row').dataset.i), it = carItems[i], name = it.name || '옵션';
+    askDelete(name, !it.name.trim() && !it.amount, () => {
+      carItems.splice(i, 1); carSave(); renderCarRows();
+      toast(`'${name}' 삭제 · 저장하면 반영돼요`);
+    });
   });
   $('#car-add').addEventListener('click', () => { carItems.push({ name: '', amount: 0 }); carSave(); renderCarRows(carItems.length - 1); });
   $('#car-tax').value = carTax ? fmt(carTax) : '';
@@ -2055,6 +2451,78 @@ canvas.ico { width: 27px; height: 27px; }
   }));
   function rebuildCarTicks() { buildTicks(itrack, $('#tl3'), 0, carPrice()); carTickPrice = carPrice(); }
   renderCarRows();
+
+  var RESET = {
+    p1: () => { fixed = JSON.parse(savedJSON); renderRows(); },
+    p4: () => { if (resetCouple) resetCouple(); },
+    p2: houseReset,
+    p3: carReset
+  };
+
+  /* ---------- 배경음악: 밤송이 왈츠 (코드로 만든 칩튜, 3/4박자 반복) ---------- */
+  (function bgm() {
+    const btn = $('#bgm');
+    const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    const hz = s => { const m = s.match(/^([A-G])(#|b)?(\d)$/); return 440 * Math.pow(2, (12 * (+m[3] + 1) + N[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) - 69) / 12); };
+    const spb = 60 / 132;
+    const voices = [
+      { type: 'square', vol: .06, notes: [['B4', 1], ['D5', 1], ['G5', 1], ['F#5', 1], ['E5', 1], ['D5', 1], ['E5', 2], ['C5', 1], ['D5', 3], ['B4', 1], ['D5', 1], ['G5', 1], ['B5', 1], ['A5', 1], ['G5', 1], ['F#5', 1], ['E5', 1], ['F#5', 1], ['G5', 3]] },
+      { type: 'triangle', vol: .3, notes: ['G2', 'G2', 'C3', 'D3', 'G2', 'E2', 'D3', 'G2'].flatMap(n => [[n, 1], [null, 2]]) },
+      { type: 'triangle', vol: .09, notes: ['B3', 'B3', 'C4', 'A3', 'B3', 'B3', 'A3', 'B3'].flatMap(n => [[null, 1], [n, 1], [n, 1]]) },
+      { type: 'triangle', vol: .09, notes: ['D4', 'D4', 'E4', 'F#4', 'D4', 'E4', 'F#4', 'D4'].flatMap(n => [[null, 1], [n, 1], [n, 1]]) }
+    ];
+    const ev = []; let len = 0;
+    voices.forEach(v => { let t = 0; v.notes.forEach(([n, b]) => { if (n) ev.push({ t: t * spb, d: b * spb, f: hz(n), type: v.type, vol: v.vol }); t += b; }); len = Math.max(len, t); });
+    ev.sort((a, b) => a.t - b.t);
+    const LOOP = len * spb;
+    let on = true; try { on = localStorage.getItem('acorn.bgm') !== '0'; } catch (e) {}
+    let ctx = null, master = null, timer = null, idx = 0, loopStart = 0;
+    function note(e, at) {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = e.type; o.frequency.value = e.f;
+      const rel = e.d * .9;
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(e.vol, at + .012);
+      g.gain.exponentialRampToValueAtTime(Math.max(e.vol * .25, .0005), at + rel * .7);
+      g.gain.linearRampToValueAtTime(0, at + rel);
+      o.connect(g); g.connect(master); o.start(at); o.stop(at + rel + .05);
+    }
+    function tick() {
+      if (!master) return;
+      while (loopStart + ev[idx].t < ctx.currentTime + .25) {
+        note(ev[idx], loopStart + ev[idx].t);
+        if (++idx >= ev.length) { idx = 0; loopStart += LOOP; }
+      }
+    }
+    function start() {
+      if (!on) return;
+      try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) { return; }
+      if (timer) return;
+      master = ctx.createGain(); master.gain.value = .5; master.connect(ctx.destination);
+      idx = 0; loopStart = ctx.currentTime + .1; timer = setInterval(tick, 40); tick();
+    }
+    function stop() {
+      clearInterval(timer); timer = null;
+      if (master) { try { master.disconnect(); } catch (e) {} master = null; }
+      // 이미 예약된 음까지 확실히 멈추도록 소리 장치 자체를 일시정지
+      if (ctx) { try { ctx.suspend(); } catch (e) {} }
+    }
+    function paint() {
+      btn.classList.toggle('off', !on); btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', on ? '배경음악 끄기' : '배경음악 켜기');
+    }
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      on = !on; try { localStorage.setItem('acorn.bgm', on ? '1' : '0'); } catch (err) {}
+      if (on) start(); else stop();
+      paint(); toast(on ? '배경음악을 켰어요' : '배경음악을 껌어요');
+    });
+    // 폰은 화면을 한 번 터치해야 소리를 낼 수 있어서, 첫 터치(또는 키 입력) 때 시작
+    const kick = e => { if (e.target && e.target.closest && e.target.closest('#bgm')) return; start(); };
+    document.addEventListener('pointerdown', kick, true);
+    document.addEventListener('keydown', kick, true);
+    // 다른 앱으로 나가면 멈추고, 돌아오면 이어서
+    document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (on) ctx.resume(); });
+    paint();
+  })();
 
   relayout();
   const fontsReady = document.fonts && document.fonts.load
