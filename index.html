@@ -575,7 +575,8 @@ body { font-size: 12.8px; }
 /* 요약 줄 앞 머리말 기호 · */
 .cat-txt small span::before { content: ''; flex: none; width: 3px; height: 3px; background: currentColor; margin: 0 6px 0 1px; transform: translateY(-1px); }
 /* 배경음악 켜기/끄기 버튼 (화면 왼쪽 위, 모든 화면 공통) */
-#bgm { position: fixed; z-index: 45; left: max(10px, env(safe-area-inset-left, 0px)); top: calc(8px + env(safe-area-inset-top, 0px)); width: 30px; height: 30px; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 16px; line-height: 1; color: var(--cream); background: rgba(31, 41, 72, .75); box-shadow: inset 0 0 0 2px var(--rim); display: grid; place-items: center; }
+/* 음악 버튼: 모든 화면에서 같은 자리(왼쪽 위, 차량 화면 '밤토리의 꿈' 글자 바로 아래) */
+#bgm { position: fixed; z-index: 45; left: max(10px, env(safe-area-inset-left, 0px)); top: calc(24px + env(safe-area-inset-top, 0px)); width: 30px; height: 30px; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 16px; line-height: 1; color: var(--cream); background: rgba(31, 41, 72, .75); box-shadow: inset 0 0 0 2px var(--rim); display: grid; place-items: center; }
 #bgm.off { color: var(--muted); }
 #bgm.off::after { content: ''; position: absolute; width: 20px; height: 2px; background: #ff9a8a; transform: rotate(-45deg); }
 #bgm:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
@@ -585,9 +586,13 @@ body { font-size: 12.8px; }
 </head>
 <body>
 <!-- 로딩 화면: 통통 밤톨이 (파일 맨 앞에 두어 열자마자 보이고, 앱 준비가 끝나면 사라짐) -->
-<div id="boot" aria-label="불러오는 중" role="status" style="position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .3s">
+<div id="boot" aria-label="불러오는 중" role="status" style="position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .3s">
   <canvas id="boot-cv" width="36" height="40" style="width:108px;height:120px;image-rendering:pixelated"></canvas>
-  <div id="boot-t" style="color:#fff4d6;font:15px 'Jua','Apple SD Gothic Neo','Noto Sans KR',sans-serif;min-width:6.5em;text-align:left">불러오는 중</div>
+  <!-- 노란 로딩 게이지(픽셀 테두리) -->
+  <div style="width:132px;height:14px;padding:2px;background:#2a2a30;box-shadow:0 0 0 2px #fff4d6,0 0 0 4px #3a2216;margin-top:4px">
+    <div id="boot-bar" style="width:0;height:100%;background:#ffd24a;box-shadow:inset 0 2px 0 #ffeb99,inset 0 -2px 0 #e0a92e"></div>
+  </div>
+  <div id="boot-t" style="position:relative;color:#fff4d6;font:15px 'Jua','Apple SD Gothic Neo','Noto Sans KR',sans-serif;text-align:center">불러오는 중</div>
 </div>
 <script>
 (function () {
@@ -595,13 +600,24 @@ body { font-size: 12.8px; }
   var c = { B: '#7a3f1c', h: '#c47a3e', K: '#3a2216', P: '#e3c58e' };
   var s = document.createElement('canvas'); s.width = 9; s.height = 9; var sx = s.getContext('2d');
   m.forEach(function (r, y) { r.split('').forEach(function (ch, i) { if (c[ch]) { sx.fillStyle = c[ch]; sx.fillRect(i, y, 1, 1); } }); });
-  var cv = document.getElementById('boot-cv'), x = cv.getContext('2d'), t = document.getElementById('boot-t'), f = 0;
+  var cv = document.getElementById('boot-cv'), x = cv.getContext('2d'), t = document.getElementById('boot-t'), bar = document.getElementById('boot-bar'), cells = 0, f = 0;
+  // 비밀번호로 막 연 직후 다시 열릴 때는 로딩 화면(밤송이)을 띄우지 않음
+  try { if (sessionStorage.getItem('acorn.afterUnlock')) document.getElementById('boot').style.display = 'none'; } catch (e) {}
+  window.__bootT = Date.now();
   function d() {
     x.imageSmoothingEnabled = false; x.clearRect(0, 0, 36, 40);
     var up = Math.abs(Math.sin(f * .35)) * 16, sq = up < 2 ? 1 : 0, sw = 14 - Math.round(up / 3);
     x.fillStyle = '#2a2a30'; x.fillRect(Math.round(18 - sw / 2), 37, sw, 2);
     x.drawImage(s, 0, 0, 9, 9, 9 - sq, Math.round(18 - up) + sq * 2, 18 + sq * 2, 18 - sq * 2);
-    t.textContent = '불러오는 중' + '...'.slice(0, Math.floor(f / 5) % 4);
+    t.textContent = '불러오는 중' + '...'.slice(0, Math.floor(f / 5) % 4); // 점까지 포함한 글자 전체를 가운데 정렬
+    // 게이지(32칸, 4px씩): 준비 중엔 천천히 29칸까지만, 준비가 끝나면 빠르게 끝까지 채우고
+    // 꽉 찬 다음에 시작 화면으로 넘어감
+    // 처음부터 꽉 찰 때까지 최소 2초가 걸리도록, 지난 시간만큼만 차오르게 제한
+    var cap = 32 * (Date.now() - window.__bootT) / 2000;
+    if (window.__bootDone) cells = Math.min(32, cells + 3, cap);
+    else if (cells < 29) cells = Math.min(cells + Math.max(.4, (29 - cells) * .12), cap);
+    bar.style.width = Math.floor(cells) * 4 + 'px';
+    if (cells >= 32 && window.__bootFinish) { var fin = window.__bootFinish; window.__bootFinish = null; setTimeout(fin, 150); }
     f++;
   }
   d(); window.__boot = setInterval(d, 110); window.__bootT = Date.now();
@@ -1461,6 +1477,11 @@ body { font-size: 12.8px; }
       S.bg = toCanvas(g);
       const cr = rng(opts.seed + 11);
       S.clouds = SPR.clouds.map((c, i) => ({ c, x: cr() * W, y: Math.round(4 + i * (gy * .17) + cr() * 6) - (opts.cloudUp || 0), v: .09 + i * .03 }));
+      if (opts.page) {
+        // 카테고리·각 페이지: 구름 3개를 같은 간격으로 띄우고 같은 속도로 흘려 서로 겹치지 않게 함
+        S.cloudSpan = W + Math.max(...SPR.clouds.map(c => c.w)) + 4;
+        S.clouds.forEach((cl, i) => { cl.x = 18 + i * S.cloudSpan / S.clouds.length; cl.v = .1; });
+      }
       if (opts.title) {
         S.title = titleSprite(W);
         // 그림 1픽셀이 화면에서 몇 px인지 (하트 +99일을 그림 픽셀 단위로 옮기는 데 씀)
@@ -1470,6 +1491,13 @@ body { font-size: 12.8px; }
     S.draw = f => {
       const { W, H, gy, feetY } = S, o = S.off.getContext('2d');
       o.imageSmoothingEnabled = false;
+      if (opts.custom) {
+        // 페이지 전용 그림(예: 오피스텔 창가 야경)은 자기 그리기 함수로 그림
+        o.clearRect(0, 0, W, H); opts.custom(o, f, W, H);
+        const c = S.ctx; c.imageSmoothingEnabled = false;
+        c.drawImage(S.off, 0, 0, W, H, 0, 0, S.canvas.width, S.canvas.height);
+        return;
+      }
       o.clearRect(0, 0, W, H);
       o.drawImage(S.bg, 0, 0);
       if (opts.title && S.title) {
@@ -1480,7 +1508,7 @@ body { font-size: 12.8px; }
         o.drawImage(sun, cx - R, cy - R);
       }
       S.clouds.forEach(cl => {
-        const span = W + cl.c.w;
+        const span = S.cloudSpan || (W + cl.c.w);
         const x = Math.round((((cl.x + f * cl.v) % span) + span) % span - cl.c.w);
         o.drawImage(cl.c.cv, x, cl.y);
       });
@@ -1536,11 +1564,198 @@ body { font-size: 12.8px; }
   const titleScene = makeScene($('#cv-title'), { gyR: .5, feetR: .3, titleR: .13, title: true, seed: 42, bottomFrac: .87 });
   // 페이지 공통 장면: 새 페이지도 반드시 makePageScene으로 만들어 같은 다람쥐·고슴도치·배경 배치를 씀
   const makePageScene = cv => makeScene(cv, PAGE_SCENE);
-  const homeScene = makePageScene($('#cv-home'));
+  // 가산 시빅 오피스텔 상단: 창턱 위 삼색이 + 창밖 도시 야경(별·빌딩 불빛 반짝, 김 나는 머그컵)
+  const OFF_STARS = (() => { const r = rng(21), a = []; for (let i = 0; i < 24; i++) a.push([12 + Math.floor(r() * 80), 6 + Math.floor(r() * 16)]); return a; })();
+  function officetelScene(x, f, W, H) {
+    const R = (c, a, b, w, h) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
+    const tw = (i, n) => ((f + i * 7) % n) < 2;
+    R('#e8d6bf', 0, 0, W, H);                                          // 방 벽
+    R('#3a2216', 10, 3, 84, 44); R('#1b2148', 12, 5, 80, 40);          // 큰 창
+    OFF_STARS.forEach(([a, b], i) => R(tw(i, 16) ? '#ffffff' : '#8a93c8', a, b, 1, 1));  // 별(흩뿌린 위치)
+    R('#fff4c8', 76, 8, 7, 7); R('#1b2148', 79, 8, 4, 4);              // 초승달
+    [[12, 26, 10, 19], [22, 20, 8, 25], [30, 30, 12, 15], [42, 16, 9, 29], [51, 24, 12, 21], [63, 19, 8, 26], [71, 28, 11, 17], [82, 22, 10, 23]].forEach(([a, b, w, h], k) => {
+      R('#2c3466', a, b, w, h);
+      for (let yy = b + 2; yy < 45; yy += 3) for (let xx = a + 1; xx < a + w - 1; xx += 3)
+        if (((xx * 7 + yy * 3 + k) % 5) < 2) R(((xx + yy + Math.floor(f / 8)) % 9 === 0) ? '#fff7c0' : '#ffd25a', xx, yy, 1, 1);
+    });
+    R('#3a2216', 51, 5, 2, 40); R('#3a2216', 12, 24, 80, 1);           // 창살
+    R('#ffffff', 12, 5, 4, 40); x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(16, 5, 10, 40);
+    R('#3a2216', 6, 46, 92, 4); R('#c49a6c', 7, 46, 90, 3);            // 창턱
+    R('#cfb79a', 0, 50, W, Math.max(0, H - 50)); R('#bba284', 0, 50, W, 1);
+    R('#3a2216', 80, 36, 12, 11); R('#d9734a', 81, 37, 10, 9); R('#4f9a3b', 82, 28, 3, 9); R('#6bbd4d', 85, 25, 3, 12); R('#4f9a3b', 88, 30, 3, 7);  // 화분
+    R('#3a2216', 66, 40, 8, 7); R('#ffffff', 67, 41, 6, 5); R('#3a2216', 74, 42, 2, 3); if (f % 10 < 5) { R('#ffffff', 69, 36, 1, 2); R('#ffffff', 71, 34, 1, 2); }  // 머그컵
+    x.drawImage(SPR.cats[2][Math.floor(f / 6) % 2], 24, 31);         // 창턱 위 삼색이
+  }
+  const homeScene = makeScene($('#cv-home'), Object.assign({}, PAGE_SCENE, { custom: officetelScene }));
   // 카테고리·부부 자산·고정비·오피스텔 화면 모두 구름 위치가 같음(6칸 위)
   const catScene = makePageScene($('#cv-cat'));
-  const p1Scene = makePageScene($('#cv-p1'));
-  const p4Scene = makePageScene($('#cv-p4'));
+  // 고정비 상단: 노을 골목 — 담장 위 식빵 고등어, 골목길을 오른쪽에서 왼쪽으로 달려가는 웰시코기
+  const alleyScene = (() => {
+    const W = LW;
+    const R = (x, c, a, b, w, h) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
+    const tw = (f, i, n) => ((f + i * 7) % n) < 2;
+    const MKM = [mirror(loafCat(CATS[1], 0)), mirror(loafCat(CATS[1], 1))];
+    // 웰시코기(왼쪽을 봄) — 여우 같은 얼굴, 아주 큰 세모 귀, 흰 줄무늬·주둥이·가슴, 긴 식빵 몸통, 짧은 다리, 꼬리 없는 복슬 엉덩이
+    function corgiG3(k){
+      const g=G(39,21), O='#d4823c', Od='#b0642a', Ol='#e8a35e', Wt='#ffffff', Cr='#efe2d0', PK='#f2809a', pk='#f7b8b0', K=C.K;
+      const fill=(x0,x1,y,c)=>{for(let x=x0;x<=x1;x++)set(g,x,y,c);};
+      const bob=(k===1||k===3)?0:0;
+      // --- 몸통(긴 식빵) ---
+      for(let y=9;y<=15;y++) fill(14,30,y,O);
+      fill(15,29,8,O);                                   // 등선
+      ell(g,30.5,12,3.2,3.9,O);                          // 동글 복슬 엉덩이
+      fill(16,28,15,Cr); fill(17,27,16,Cr);              // 배 아래만 얇게 크림
+      ell(g,31.5,15.3,2,1.3,Wt);                         // 엉덩이 아래 흰털(바지)
+      fill(16,29,8,Od);                                  // 등 살짝 진하게
+      // --- 목·가슴 흰털 ---
+      ell(g,13,12,2.8,4.6,Wt);
+      set(g,11,8,Wt);set(g,12,8,Wt);
+      // --- 머리 ---
+      ell(g,10,7,4.3,3.4,O);
+      // 주둥이(왼쪽으로 뾰족)
+      fill(4,8,8,Wt); fill(3,8,9,Wt); fill(4,8,10,Wt); fill(6,7,7,Wt);
+      set(g,2,8,K); set(g,2,9,K); set(g,3,8,K);         // 까만 코
+      // 흰 이마 줄무늬(귀 사이 → 주둥이)
+      set(g,9,4,Wt); set(g,8,5,Wt); set(g,8,6,Wt); set(g,7,6,Wt);
+      // 눈 + 볼
+      set(g,10,6,K); set(g,10,7,K);
+      set(g,12,8,Ol); set(g,13,7,Ol);
+      // 웃는 입 + 혀
+      set(g,5,11,K); set(g,6,11,K); set(g,7,11,K);       // 다문 입(살짝 웃는 선)
+      // --- 아주 큰 세모 귀 ---
+      // 먼 쪽 귀(뒤, 진하게)
+      [[13,1],[12,2],[13,2],[12,3],[13,3],[14,3],[11,4],[12,4],[13,4],[14,4]].forEach(([a,b])=>set(g,a,b,Od));
+      // 가까운 쪽 귀(앞, 안쪽 분홍)
+      [[8,0],[7,1],[8,1],[7,2],[8,2],[9,2],[6,3],[7,3],[8,3],[9,3],[6,4],[7,4],[8,4],[9,4],[10,4]].forEach(([a,b])=>set(g,a,b,O));
+      [[8,1],[8,2],[7,3],[8,3],[8,4]].forEach(([a,b])=>set(g,a,b,pk));
+      // --- 짧고 굵은 다리 4단계 (앞다리 흰색, 뒷다리 황갈색+흰 발) ---
+      const F=[[ -1, 1, 1,-1],[0,0,0,0],[1,-1,-1,1],[0,0,0,0]][k];   // 앞(가까운) 앞(먼) 뒤(가까운) 뒤(먼) 발 치우침
+      const up=[[0,1,1,0],[0,0,0,0],[1,0,0,1],[0,0,0,0]][k];        // 들린 다리
+      const leg=(x,dx,lift,c,foot)=>{ for(let y=16;y<=17-lift;y++){set(g,x,y,c);set(g,x+1,y,c);} set(g,x+dx,18-lift,foot);set(g,x+1+dx,18-lift,foot); };
+      leg(16,F[1],up[1],Cr,Cr);  leg(29,F[3],up[3],Od,Cr);           // 먼 쪽 다리(뒤에)
+      leg(13,F[0],up[0],Wt,Wt);  leg(26,F[2],up[2],O,Wt);            // 가까운 쪽 다리
+      // --- 복슬복슬한 꼬리(엉덩이 위에서 뒤로 들어 올림, 살랑살랑): 가운데가 통통한 털 뭉치 + 흰 꼬리 끝 ---
+      const tUp=k%2===0, ex=tUp?3.2:4.2, ey=tUp?-3.8:-2.4;
+      for(let i=0;i<=10;i++){ const t=i/10, r=1.0+0.65*Math.sin(Math.PI*Math.min(1,t*1.15));
+        ell(g,32.6+ex*t,8.4+ey*t,r,r*0.95,O); }
+      for(let i=2;i<=8;i++){ const t=i/10; set(g,Math.round(32.6+ex*t),Math.round(8.4+ey*t)+1,Ol); }   // 꼬리 아래쪽 밝은 털
+      ell(g,32.6+ex*1.02,8.4+ey*1.02,1.15,1.05,Wt);                                                 // 흰 꼬리 끝
+      outline(g,K); return toCanvas(g);
+    }
+    const CORGI=[0,1,2,3].map(corgiG3);
+    const CORGI_DOG = { fr: CORGI, sp: 1.6, bob: [0, 1, 0, 1] };
+    function alleyScene(x,f,dog){
+      const sky=['#ffb36b','#ff9a6b','#f2807e','#c9708e']; for(let i=0;i<4;i++)R(x,sky[i],0,i*8,W,i===3?10:8);   // 마지막 띠는 담장까지 이어서 틈이 없게 R(x,'#ffd080',0,0,W,6);
+      R(x,'#ffe8a8',70,14,10,10); R(x,'#fff4c8',72,16,6,6);
+      R(x,'#8a6b8e',0,20,30,22); R(x,'#7a5c80',30,24,24,18); R(x,'#9a7aa0',84,18,20,24);
+      [[4,24],[12,24],[20,30],[36,28],[44,32],[88,22],[96,30]].forEach(([a,b],i)=>R(x,tw(f,i,14)?'#fff1a8':'#ffd77a',a,b,3,3));
+      R(x,'#3a2216',60,4,3,40); R(x,'#3a2216',55,8,13,2); x.strokeStyle='#3a2216'; x.lineWidth=.6; x.beginPath(); x.moveTo(0,12); x.quadraticCurveTo(30,20,56,9); x.moveTo(67,9); x.quadraticCurveTo(85,18,104,11); x.stroke();
+      R(x,'#c9b49a',0,34,W,14); for(let r=0;r<3;r++)for(let i=(r%2)*5;i<W;i+=10)R(x,'#a89276',i,34+r*5,1,5); for(let r=1;r<3;r++)R(x,'#a89276',0,34+r*5,W,1); R(x,'#e0cdb2',0,33,W,2);
+      R(x,'#6e6a66',0,48,W,14); R(x,'#7c7873',0,48,W,2);
+      x.drawImage(MKM[Math.floor(f/6)%2],22,18);                                      // 담장 위 고등어
+      if(!dog) return;
+      const span=W+50, px=W+6-((f*dog.sp)%span), k=f%4, bob=dog.bob[k];
+      x.drawImage(dog.fr[k],Math.round(px),39-bob);
+      if(k===0) { R(x,'#9a9690',Math.round(px)+33,58,2,1); R(x,'#9a9690',Math.round(px)+36,57,1,1); }
+    }
+    return (x, f) => alleyScene(x, f, CORGI_DOG);
+  })();
+  const p1Scene = makeScene($('#cv-p1'), Object.assign({}, PAGE_SCENE, { custom: alleyScene }));
+  // 부부 자산 상단: 시냇가 — 고등어가 점프해 물속으로 쏙 → 바위 위 치즈가 바로 첨벙 → 고등어를 물고 나옴(반복)
+  const streamScene = (() => {
+    const MKB='#2f6f8e', MKS='#1b3f52', MKV='#c9d8e2', MKW='#f4f8fb';
+    const W=LW;
+    const R=(x,c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+    const tw=(f,i,n)=>((f+i*7)%n)<2;
+    const CH=CATS[0];
+    const CATL=[loafCat(CH,0),loafCat(CH,1)];
+    // 뛰어드는 치즈(옆모습, 앞발 쭉)
+    function diveCat(c,tuck){
+      const g=G(30,14);
+      ell(g,14,8,9,3.6,c.B);
+      for(let x=7;x<22;x+=3)for(let y=5;y<12;y++)if(get(g,x,y)===c.B)set(g,x,y,c.D);
+      ell(g,15,9.6,6,1.6,c.L);
+      CAT_HEAD.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='.')return;let v=ch==='O'?c.B:ch==='L'?c.L:ch==='k'?C.K:ch==='n'?'#e88a9a':'#f2a0b0';if(ch==='O'&&y===2&&(x===2||x===4))v=c.D;set(g,21+x,2+y,v);}));
+      // 앞발 쭉(앞으로)
+      const fy=10+(tuck?0:1);   // 앞발: 2칸 굵기로 통통하게, 살짝 비스듬히
+      for(let x=21;x<26;x++)set(g,x,fy,c.B); for(let x=20;x<25;x++)set(g,x,fy+1,c.B); set(g,25,fy,c.L); set(g,24,fy+1,c.L);
+      // 뒷발 쭉(뒤로)
+      // 뒷발: 조금 더 길게 + 2칸 굵기로 통통하게, 살짝 비스듬히
+      for(let x=3;x<8;x++)set(g,x,10,c.B); for(let x=4;x<9;x++)set(g,x,11,c.B); set(g,3,10,c.L); set(g,4,11,c.L);
+      // 꼬리 위로
+      for(let i=0;i<5;i++)set(g,5-i,6-i+(tuck?1:0),i%2?c.D:c.B);
+      outline(g,C.K); return toCanvas(g);
+    }
+    const DIVE=[diveCat(CH,0),diveCat(CH,1)];
+    // 물 위로 고개 내민 치즈 + 입에 문 생선
+    function popCat(c){
+      const g=G(20,12);
+      CAT_HEAD.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='.')return;let v=ch==='O'?c.B:ch==='L'?c.L:ch==='k'?C.K:ch==='n'?'#e88a9a':'#f2a0b0';if(ch==='O'&&y===2&&(x===2||x===4))v=c.D;set(g,6+x,1+y,v);}));
+      // 고등어를 입에 가로로 꽉 물고 있음 — 뛰어오른 고등어와 같은 길이(13칸)
+      for(let x=3;x<14;x++){ const top=x<5||x>12?8:7; for(let y=top;y<=9;y++) set(g,x,y,y===7?MKB:y===8?((x%3===0)?MKS:MKB):MKV); }
+      set(g,2,8,MKB); set(g,14,7,MKB);set(g,15,6,MKB);set(g,14,9,MKV);set(g,15,10,MKV);   // 머리 끝·꼬리
+      set(g,4,8,C.K);
+      outline(g,C.K); return toCanvas(g);
+    }
+    const POP=popCat(CH);
+    // 고등어(등은 푸른색에 검은 물결무늬, 배는 은백색) 12x6
+    const FISHS=(()=>{const g=G(13,6);
+      for(let x=2;x<10;x++){set(g,x,1,MKB);set(g,x,2,(x%3===0)?MKS:MKB);set(g,x,3,MKV);set(g,x,4,x>2&&x<9?MKW:null);}
+      set(g,1,2,MKB);set(g,1,3,MKV);set(g,3,1,MKS);set(g,6,1,MKS);
+      set(g,10,2,MKB);set(g,11,1,MKB);set(g,11,3,MKV);set(g,12,0,MKB);set(g,12,4,MKV);   // 꼬리
+      set(g,2,2,C.K);  // 눈
+      outline(g,C.K);return toCanvas(g);})();
+
+    // ---- A: 시냇가에서 뛰어드는 치즈
+    function streamScene(x,f){
+      const dot=(cx,cy,r,c)=>{x.fillStyle=c;for(let yy=Math.floor(cy-r);yy<=Math.ceil(cy+r);yy++)for(let xx=Math.floor(cx-r);xx<=Math.ceil(cx+r);xx++){const dx=xx+.5-cx,dy=yy+.5-cy;if(dx*dx+dy*dy<=r*r)x.fillRect(xx,yy,1,1);}};
+      // 하늘 + 흘러가는 작은 구름 2개
+      R(x,'#9ed8f5',0,0,W,18); R(x,'#c3e8fa',0,0,W,6);
+      [[0,4,.12],[60,9,.08]].forEach(([s,y,v])=>{const cx=((s+f*v)%(W+24))-12; R(x,'#ffffff',Math.round(cx),y,10,2); R(x,'#ffffff',Math.round(cx)+2,y-1,6,1); R(x,'#e8f5fd',Math.round(cx),y+2,10,1);});
+      // 먼 언덕 + 줄지어 선 먼 나무들
+      R(x,'#9ccf7a',0,14,W,10);
+      [[18,15,3.2],[24,14,3.8],[31,16,2.6],[44,15,3],[50,13,3.6],[57,15,2.8],[70,14,3.4],[77,16,2.6],[84,15,3]].forEach(([cx,cy,r])=>{dot(cx,cy,r,'#5fa847');dot(cx-.8,cy-.8,r*.55,'#7fc35f');});
+      for(let i=0;i<W;i+=9)R(x,'#7fbc5f',i,19+(i%3),6,3);
+      R(x,'#6bbd4d',0,22,W,40);                                                              // 풀밭
+      // 시냇물(오른쪽 아래로 흐름)
+      x.fillStyle='#4aa3dc'; x.beginPath(); x.moveTo(40,62); x.lineTo(56,28); x.lineTo(104,28); x.lineTo(104,62); x.fill();
+      x.fillStyle='#7cc8f0'; x.beginPath(); x.moveTo(48,62); x.lineTo(60,34); x.lineTo(104,34); x.lineTo(104,62); x.fill();
+      for(let i=0;i<9;i++){const yy=36+i*3, xx=60+((i*17+f*2)%40); R(x,'#e6f6ff',xx,yy,5,1);}         // 물결 흐름
+      // 연잎 2장(작은 분홍 꽃 하나)
+      [[97,47],[58,57]].forEach(([a,b],i)=>{R(x,'#3a2216',a-1,b-1,8,4);R(x,'#4f9a3b',a,b,6,2);R(x,'#6bbd4d',a,b,3,1);R(x,'#7cc8f0',a+3,b,1,1);if(i===0){R(x,'#f4a0b0',a+4,b-2,2,2);R(x,'#ffd24a',a+4,b-2,1,1);}});
+      // 건너편 둑의 작은 나무
+      R(x,'#3a2216',92,14,4,15); R(x,'#7a4a26',93,15,2,13);
+      dot(94,11,5.6,'#3a2216'); dot(94,11,4.8,'#4f9a3b'); dot(92.5,9.5,2.6,'#6bbd4d'); dot(96.5,12,1.6,'#3f8a2f');
+      // 왼쪽 큰 나무(바위 뒤)
+      R(x,'#3a2216',4,12,6,22); R(x,'#7a4a26',5,12,4,21); R(x,'#5c381f',5,20,1,6); R(x,'#5c381f',8,15,1,5);
+      R(x,'#3a2216',2,32,10,2); R(x,'#7a4a26',3,32,8,1);                                    // 뿌리
+      dot(7,9,9.6,'#3a2216'); dot(7,9,8.8,'#3f8a2f'); dot(13,7,6.4,'#3a2216'); dot(13,7,5.6,'#4f9a3b'); dot(2,13,5,'#3a2216'); dot(2,13,4.2,'#3f8a2f');
+      dot(5,6,4,'#5fae46'); dot(12,5,3,'#76c35a'); dot(4,5,1.6,'#8fd370');                   // 잎 하이라이트
+      [[10,12],[3,10],[14,9]].forEach(([a,b])=>R(x,'#e8334a',a,b,2,2));                       // 빨간 열매
+      // 시냇가 부들(살랑)
+      const sw=Math.round(Math.sin(f*.25));
+      [[44,44],[47,41],[50,46]].forEach(([a,b],i)=>{const s=i%2?-sw:sw; R(x,'#3f8a2f',a,b,1,58-b); R(x,'#3f8a2f',a+s,b-2,1,2); R(x,'#3a2216',a-1+s,b-5,3,4); R(x,'#7a4520',a+s,b-4,1,2);});
+      // 바위
+      R(x,'#3a2216',13,38,29,10); R(x,'#9a9a9e',14,39,27,8); R(x,'#bdbdc2',15,39,20,2); R(x,'#86868a',14,45,27,2);
+      R(x,'#3a2216',88,50,12,7); R(x,'#9a9a9e',89,51,10,5);
+      // 풀·꽃
+      [[6,40],[12,54],[30,56],[8,48],[36,52]].forEach(([a,b])=>{R(x,'#4f9a3b',a,b,1,3);R(x,'#4f9a3b',a+2,b+1,1,2);});
+      [[18,52,'#ffffff'],[24,57,'#f4a0b0'],[3,56,'#ffffff'],[33,47,'#ffd24a']].forEach(([a,b,c])=>{R(x,c,a,b,2,2);R(x,'#ffd24a',a,b,1,1);});
+      // 나풀나풀 나비
+      const bx=26+Math.round(Math.sin(f*.13)*12), by=22+Math.round(Math.sin(f*.27)*4), wg=f%4<2;
+      R(x,'#3a2216',bx,by,1,2); R(x,'#ffd24a',bx-(wg?2:1),by-(wg?1:0),wg?2:1,2); R(x,'#ffd24a',bx+1,by-(wg?1:0),wg?2:1,2);
+      // 순서: 고등어가 점프해 물에 쏙 → 치즈가 그 자리로 첨벙 → 고등어를 물고 나옴 (반복)
+      const t=f%36, LX=68, LY=40;
+      if(t<10){ const k=t/10, fx=90-k*(90-LX), fy=LY-Math.round(Math.sin(k*Math.PI)*12); x.drawImage(FISHS,Math.round(fx),fy); }
+      if(t>=10&&t<13){ const k=t-10; R(x,'#e6f6ff',LX-1,LY+2,8,1); R(x,'#ffffff',LX-k,LY-k,1,2); R(x,'#ffffff',LX+7+k,LY-k,1,2); }
+      if(t<10){ x.drawImage(CATL[Math.floor(t/4)%2],16,26-(t>7?1:0)); }
+      else if(t<18){ const k=(t-10)/8, cx=18+k*(LX-22), cy=28-Math.sin(k*Math.PI)*14+k*6; x.drawImage(DIVE[t%2],Math.round(cx),Math.round(cy)); }
+      else if(t<22){ const k=t-18; R(x,'#ffffff',LX-2-k,LY-k*2,2,2); R(x,'#ffffff',LX+8+k,LY-1-k*2,2,2); R(x,'#e6f6ff',LX,LY+2,10,2); R(x,'#ffffff',LX+2-k,LY-4-k*3,1,2); R(x,'#ffffff',LX+6+k,LY-4-k*3,1,2); }
+      else { const b=t%4<2?0:1; R(x,'#e6f6ff',LX-5,LY+5,22,1); x.drawImage(POP,LX-5,LY-4+b); if(t%6<3){R(x,'#fff6c8',LX+18,LY-8,3,1);R(x,'#fff6c8',LX+19,LY-9,1,3);} }
+    }
+    return streamScene;
+  })();
+  const p4Scene = makeScene($('#cv-p4'), Object.assign({}, PAGE_SCENE, { custom: streamScene }));
 
   /* ---------- icons ---------- */
   const ICONS = {
@@ -1689,7 +1904,11 @@ body { font-size: 12.8px; }
         localStorage.setItem('acorn.unlocked.v6', '1');
       } catch (err) { throw new Error('nostore'); }
       lockMsg.textContent = '열렸어요!';
+      // 다시 열 때 로딩 화면은 건너뛰고 카테고리 선택 화면으로 바로 가도록 표시해 둠
+      try { sessionStorage.setItem('acorn.afterUnlock', '1'); } catch (err) {}
       setTimeout(() => location.reload(), 300);
+      // 화면을 다시 열 수 없는 곳(미리보기 등)에서는 그 자리에서 바로 카테고리로 이동
+      setTimeout(() => { try { sessionStorage.removeItem('acorn.afterUnlock'); } catch (err) {} locked = false; applyLock(); nav('cat'); }, 1500);
     } catch (err) {
       btn.disabled = false;
       lockMsg.classList.add('err');
@@ -1728,6 +1947,8 @@ body { font-size: 12.8px; }
   $('#go-p4').addEventListener('click', () => nav('p4'));
   $('#go-p2').addEventListener('click', () => nav('p2'));
   $('#go-p3').addEventListener('click', () => nav('p3'));
+  // 비밀번호로 막 연 직후라면 시작 화면 대신 카테고리 선택 화면으로 바로 이동
+  try { if (sessionStorage.getItem('acorn.afterUnlock') && !locked) { sessionStorage.removeItem('acorn.afterUnlock'); setTimeout(() => nav('cat'), 0); } } catch (e) {}
   document.querySelectorAll('.back-cat').forEach(b => b.addEventListener('click', () => nav('cat')));
   // 카테고리 칩 아래 요약: 항목마다 한 줄씩 (중간에서 애매하게 줄바꿈되지 않게)
   function setLines(el, parts) {
@@ -2734,12 +2955,15 @@ body { font-size: 12.8px; }
     : Promise.resolve();
   fontsReady.then(() => relayout());
 
-  // 로딩 화면 닫기: 준비가 끝나면 스르르 사라짐 (너무 짧게 깜빡이지 않게 최소 0.6초는 보여 줌)
+  // 로딩 화면 닫기: 준비가 끝났다고 알리면 노란 게이지가 끝까지 차고, 꽉 찬 뒤에 스르르 사라짐
   const boot = document.getElementById('boot');
-  if (boot) setTimeout(() => {
-    boot.style.opacity = '0';
-    setTimeout(() => { clearInterval(window.__boot); boot.remove(); }, 320);
-  }, Math.max(0, 600 - (Date.now() - (window.__bootT || Date.now()))));
+  if (boot) {
+    window.__bootFinish = () => {
+      boot.style.opacity = '0';
+      setTimeout(() => { clearInterval(window.__boot); boot.remove(); }, 320);
+    };
+    window.__bootDone = true;
+  }
 })();
 </script>
 
