@@ -294,7 +294,7 @@ header.top { box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); 
 /* 맨 아래 카드와 저장 바 사이 여유: 그림자가 다 보이도록 */
 .page > .card:not([hidden]):not(:has(~ .card:not([hidden]))) { margin-bottom: 10px; }  /* 헤더 제목→첫 카드 간격(10px)과 같게: 마지막 카드→저장하기 버튼 10px */
 /* 인지세 안내: 눈에 띄게 */
-#c-stamp { color: #1d4ed8; background: #eef4ff; font-weight: 600; }
+#c-stamp b { font-weight: 800; color: var(--text); }
 #c-stamp b { font-weight: 800; }
 /* 게이지(슬라이더)는 모든 페이지에서 초록 */
 /* ===== 컬러: 세이지 그린 · 모던 ===== */
@@ -336,6 +336,13 @@ table.tl2 { table-layout: fixed; }
 .tl2 th:first-child, .tl2 td:first-child { padding-left: 2px; }
 .tl2 th:last-child, .tl2 td:last-child { padding-right: 2px; }
 .tl2 td { font-size: 13px; letter-spacing: -0.1px; }
+/* 금액 시인성: 회차 열은 좁게, 두 금액 열은 같은 너비로 넓게 + 글씨 키움 */
+.tl2 th:first-child, .tl2 td:first-child { width: 28%; }
+.tl2 th:not(:first-child), .tl2 td:not(:first-child) { width: 36%; }
+.tl2 td:not(:first-child) { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+.tl2 td:not(:first-child) small { font-size: 11.5px; font-weight: 500; letter-spacing: 0; }
+.tl2 tr.sum td:not(:first-child) { font-size: 15.5px; font-weight: 800; }
+.tl2 td:not(:first-child) { vertical-align: middle; }
 .tl2 td small { white-space: normal; }
 #s3-otl td.ot { font-weight: 800; }
 table.tl:has(#s3-otl) { table-layout: fixed; }
@@ -369,6 +376,119 @@ details.dates summary .cal { display: inline-flex; line-height: 1; margin-right:
 #ic .btns .btn { flex: 1; min-height: 46px; }
 .grp.g-loan .grp-h::before { background: var(--gauge); }
 .grp.g-cash .grp-h::before { background: #b8913f; }
+/* 첫 화면 */
+header.top .ttl { display: flex; align-items: center; gap: 1px; min-width: 0; }
+header.top h1 { line-height: 1.25; }
+.homebtn svg { display: block; transform: translateY(0.5px); }  /* 굵은 제목 글자와 눈으로 볼 때 가운데가 맞도록 미세 조정 */
+.homebtn { border: 0; background: transparent; color: var(--text); width: 34px; height: 34px; margin-left: -8px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.homebtn:active { background: var(--seg); }
+.hlist h2 { margin-bottom: 6px; }
+.hrow { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; color: var(--text); font: inherit; cursor: pointer; }
+.hlist .hrow:last-child { border-bottom: 0; }
+.hrow:has(+ .hsub) { border-bottom: 0; padding-bottom: 8px; }
+.hic { flex: none; width: 46px; height: 46px; border-radius: 14px; background: var(--soft); display: inline-flex; align-items: center; justify-content: center; font-size: 24px; }
+.htx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.htx b { font-size: 16.5px; font-weight: 800; }
+.htx small { font-size: 12.5px; color: var(--faint); font-weight: 500; }
+.chev { flex: none; width: 8px; height: 8px; border-right: 2px solid var(--faint); border-top: 2px solid var(--faint); transform: rotate(45deg); margin-right: 6px; }
+.hsub { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 2px 14px 60px; border-bottom: 1px solid var(--line); }
+.hsub button { border: 0; border-radius: 999px; padding: 7px 12px; background: var(--accent-soft); color: var(--accent-text, var(--accent)); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.hrow:active, .hsub button:active { opacity: .7; }
+/* 계약 구분: 라벤더(입주·대출) vs 피치(옵션·직접 납부) 카드, 배경색만 있는 칩, 동그라미/네모 기호 */
+.grp.g-move, .grp.g-loan { background: #f1f4f6; box-shadow: inset 0 0 0 1px #e4e9ee; }
+.grp.g-opt, .grp.g-cash { background: #f8f2ee; box-shadow: inset 0 0 0 1px #efe3db; }
+.grp.g-move .kv, .grp.g-loan .kv { border-bottom-color: #e2e8ed; }
+.grp.g-opt .kv, .grp.g-cash .kv { border-bottom-color: #ede1d9; }
+.grp.g-opt .kv.sub, .grp.g-cash .kv.sub { border-top-color: #e6d5ca; }
+.grp-h { display: inline-flex; padding: 5px 11px; margin-top: 9px; border-radius: 999px; line-height: 1.2; }
+.grp-h small { color: inherit; opacity: .75; }
+.grp.g-move .grp-h, .grp.g-loan .grp-h { background: #dde5ec; color: #344c61; }
+.grp.g-opt .grp-h, .grp.g-cash .grp-h { background: #f0dcd1; color: #87442d; }
+.grp.g-move .grp-h::before, .grp.g-loan .grp-h::before { background: #4d6a84; }
+.grp.g-opt .grp-h::before, .grp.g-cash .grp-h::before { background: #b0634a; border-radius: 2px; }
+.tl2 .dot-m { background: #4d6a84; }
+.tl2 .dot-o { background: #b0634a; border-radius: 2px; }
+/* 입주 전/입주 시 요약: 각각 상자로 분리 */
+.sumbox { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 2px solid var(--text); }
+.sb { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 9px; row-gap: 4px; padding: 13px 14px; border-radius: 12px; background: var(--soft); }
+.sb > b { font-size: 15px; font-weight: 700; }
+.sb > small { grid-column: 2 / 4; font-size: 11.5px; color: var(--faint); font-weight: 500; }
+.sb-step { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--text); color: #fff; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.sb-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.sb-tx b { font-size: 15px; font-weight: 700; }
+.sb-tx small { font-size: 11.5px; color: var(--faint); font-weight: 500; }
+.sb strong { font-size: 18px; font-weight: 800; white-space: nowrap; }
+/* 요약 상자 색 구분: ① 연한 하늘색, ② 연한 세이지 그린 + 번호 */
+.sb:nth-child(1) { background: #e9f1f8; }
+.sb:nth-child(1) .sb-step { background: #2e6597; }
+.sb:nth-child(1) strong { color: #1f4f7a; }
+.sb:nth-child(2) { background: #e5eee3; }
+.sb:nth-child(2) .sb-step { background: #4c6a55; }
+.sb:nth-child(2) strong { color: #34503d; }
+/* 합계 줄 강조: 굵은 항목명 + 큰 테라코타 금액 */
+.tot { align-items: center; padding-top: 14px; }
+.tot > span { color: var(--text); font-weight: 800; font-size: 15.5px; }
+.tot > span small { font-weight: 500; }
+.tot:not(.sub) strong { font-size: 20px; font-weight: 800; color: #a5543b; letter-spacing: -0.3px; }
+/* 첫 화면 메뉴: 카테고리마다 떠 있는 카드 */
+.hlist { display: flex; flex-direction: column; gap: 12px; }
+.hl-t { margin: 2px 4px 0; font-size: 14px; color: var(--sub); font-weight: 700; }
+.hcard { background: #ffffff; border-radius: 18px; padding: 4px 16px; box-shadow: 0 1px 2px rgba(20,30,25,.06), 0 4px 10px rgba(20,30,25,.06), 0 12px 24px -8px rgba(20,30,25,.12); transition: transform .12s, box-shadow .12s; }
+.hcard:active { transform: translateY(1px) scale(.995); box-shadow: 0 1px 2px rgba(20,30,25,.06), 0 3px 8px rgba(20,30,25,.06); }
+.hcard .hrow { border-bottom: 0; padding: 14px 0; }
+.hcard .hrow:has(+ .hsub) { padding-bottom: 8px; }
+.hcard .hsub { border-bottom: 0; padding: 0 0 14px 60px; }
+.hcard .hic { background: linear-gradient(160deg, #f6f8f5, #e9ede7); box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(20,30,25,.08); }
+/* 참고 문구: 카드 없이 텍스트 + 앞에 '참고' 칩, 모두 같은 형식 */
+.note, .note.warn, #c-stamp { position: relative; background: none; border-radius: 0; padding: 0 0 0 60px; margin: 12px 0 0; font-size: 13px; line-height: 1.55; color: var(--sub); font-weight: 500; }
+.note::before { content: '참고'; position: absolute; left: 0; top: 0.5px; height: 20px; box-sizing: border-box; padding: 0 7px 0 21px; border-radius: 999px; background: #d64545 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 11v6'/%3E%3Ccircle cx='12' cy='7.3' r='.6' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat 6px 50% / 12px 12px; color: #ffffff; font-size: 11.5px; font-weight: 700; line-height: 20px; }
+/* 요약 상자 계산 내역 */
+.sb-calc { grid-column: 2 / 4; margin-top: 6px; padding-top: 8px; border-top: 1px dashed rgba(0,0,0,.14); display: flex; flex-direction: column; gap: 6px; }
+.sc { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; font-size: 12.5px; color: var(--sub); }
+.sc > span:first-child { position: relative; padding-left: 14px; }
+.sc i { position: absolute; left: 0; top: 0; font-style: normal; font-weight: 800; color: var(--text); }
+.sc em { grid-column: 1 / 3; padding-left: 14px; font-style: normal; font-size: 11px; color: var(--faint); margin-top: 1px; }
+.sc > span:nth-child(2) { white-space: nowrap; font-weight: 700; color: var(--text); }
+/* 화면이 낮아도 팝업 위쪽이 잘리지 않도록: 화면 안에서 스크롤 */
+@media (max-height: 640px) { #s3pop { max-height: calc(100dvh - var(--navh, 64px) - 24px - env(safe-area-inset-top)); overflow-y: auto; overscroll-behavior: contain; } }
+/* 첫 화면 헤더: 에디토리얼 대형 타이포 + D-day */
+body.is-home #title { visibility: hidden; }
+body.is-home header.top { padding-bottom: 0; }
+.hero { padding: 0 4px 18px; }
+.hero-d { font-size: 12px; letter-spacing: .14em; color: var(--faint); font-weight: 700; }
+.hero-t { margin: 8px 0 0; font-size: 40px; line-height: 1.05; font-weight: 800; letter-spacing: -.05em; }
+.hero-t i { font-style: normal; color: #b0634a; }
+.hero-row { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.hero-ln { flex: none; width: 44px; height: 2px; background: var(--text); }
+.hero-dd { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border-radius: 999px; background: #ffffff; font-size: 13px; font-weight: 600; color: var(--sub); box-shadow: 0 1px 2px rgba(20,30,25,.06), 0 4px 12px -4px rgba(20,30,25,.14); }
+.hero-dd b { color: #b0634a; font-weight: 800; }
+.hero-dd:empty { display: none; }
+/* 자료실 */
+.drow { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+#docs-list .drow:last-child { border-bottom: 0; }
+.dic { flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--soft); display: inline-flex; align-items: center; justify-content: center; font-size: 21px; }
+.dtx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.dtx b { font-size: 15px; font-weight: 700; }
+.dtx small { font-size: 12px; color: var(--faint); font-weight: 500; line-height: 1.45; }
+.drow:active { opacity: .7; }
+#docv { position: fixed; inset: 0; z-index: 60; background: #2a2d2b; display: flex; flex-direction: column; }
+#docv[hidden] { display: none; }
+.dv-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 8px 8px; background: #1f2220; color: #fff; }
+.dv-x, .dv-open { flex: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.dv-x:active, .dv-open:active { background: rgba(255,255,255,.12); }
+.dv-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dv-t b { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dv-t small { font-size: 11.5px; color: #b9c0bc; }
+.dv-body { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 8px 0 80px; text-align: center; }
+.dv-pg { display: block; width: calc(100% - 16px); margin: 0 auto 8px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.dv-pg canvas { display: block; width: 100%; height: auto; }
+.dv-img { display: block; width: 100%; margin: 0 auto; }
+.dv-msg { color: #dfe4e0; margin-top: 40vh; font-size: 14px; line-height: 1.7; }
+.dv-msg a { color: #ffd89a; }
+.dv-zoom { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(20,22,21,.85); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.dv-zoom button { width: 40px; height: 36px; border: 0; border-radius: 999px; background: transparent; color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; }
+.dv-zoom button:active { background: rgba(255,255,255,.15); }
+.dv-zoom span { min-width: 48px; font-size: 13px; font-weight: 700; text-align: center; }
 :root { --gauge: #2f7d74; }  /* 딥 틸: 테라코타와 보색 조화 */
 /* 저장하기 버튼: 테라코타 */
 .savebar .btn.primary { background: #b0634a; color: #ffffff; }
@@ -415,6 +535,7 @@ input[type=range]::-moz-range-thumb { border-color: var(--gauge); }
   window.__bootT = Date.now(); d(); window.__boot = setInterval(d, 110);
 })();
 </script>
+<script>/* 미리보기 창(다른 화면 안에 들어간 경우)에서는 로딩 화면 생략. 폰 앱에서는 그대로 보임 */ (function(){ var inFrame = true; try { inFrame = window.self !== window.top; } catch (e) {} if (inFrame) { var b = document.getElementById('boot'); if (b) { clearInterval(window.__boot); b.remove(); } } })();</script>
 
 <!-- 잠금 화면: 처음 여는 기기에서만 비밀번호로 저장된 기록을 풀어 넣음 -->
 <section id="lock" hidden>
@@ -431,7 +552,7 @@ input[type=range]::-moz-range-thumb { border-color: var(--gauge); }
 
 <div id="app" hidden>
   <header class="top">
-    <h1 id="title">부부 자산</h1>
+    <div class="ttl"><button type="button" class="homebtn" id="homebtn" aria-label="첫 화면으로" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h13V9"/></svg></button><h1 id="title">부부 자산</h1></div>
     <button class="btn small ghost" id="more" aria-haspopup="true" aria-label="더보기">⋯</button>
   </header>
   <div class="menu" id="menu" hidden>
@@ -441,6 +562,50 @@ input[type=range]::-moz-range-thumb { border-color: var(--gauge); }
     <p>기록은 이 기기에만 저장돼요. 가끔 백업해 두세요.</p>
   </div>
   <input type="file" id="imp-file" accept="application/json,.json" hidden>
+
+  <!-- 첫 화면 -->
+  <main class="page" id="pg-home" data-title="밤도토리 가계부" hidden>
+    <div class="hero">
+      <div class="hero-d" id="hero-d"></div>
+      <h2 class="hero-t">밤토리와 도토리의<br>알콩달콩 가계부<i>.</i></h2>
+      <div class="hero-row"><span class="hero-ln"></span><span class="hero-dd" id="hero-dd"></span></div>
+    </div>
+    <section class="hlist">
+      <h2 class="hl-t">메뉴</h2>
+      <div class="hcard">
+      <button type="button" class="hrow" data-go="s3"><span class="hic">🏡</span><span class="htx"><b>창릉 S-3</b><small id="home-s3">공공분양 자금 계획</small></span><span class="chev" aria-hidden="true"></span></button>
+      <div class="hsub">
+        <button type="button" data-go="s3" data-sub="move">입주 계약</button>
+        <button type="button" data-go="s3" data-sub="opt">옵션 계약</button>
+        <button type="button" data-go="s3" data-sub="loan">주택 담보 대출</button>
+      </div>
+      </div>
+      <div class="hcard">
+      <button type="button" class="hrow" data-go="house"><span class="hic">🏢</span><span class="htx"><b>가산 시빅 오피스텔</b><small>보증금 마련 · 월세와 대출 이자</small></span><span class="chev" aria-hidden="true"></span></button>
+      </div>
+      <div class="hcard">
+      <button type="button" class="hrow" data-go="car"><span class="hic">🚗</span><span class="htx"><b>필랑트</b><small>차량 구입 비용 · 할부 계획</small></span><span class="chev" aria-hidden="true"></span></button>
+      </div>
+      <div class="hcard">
+      <button type="button" class="hrow" data-go="assets"><span class="hic">💰</span><span class="htx"><b>부부 자산</b><small>현금성 자산 · 비유동 자산</small></span><span class="chev" aria-hidden="true"></span></button>
+      </div>
+      <div class="hcard">
+      <button type="button" class="hrow" data-go="fixed"><span class="hic">🧾</span><span class="htx"><b>고정비</b><small>매달 나가는 돈</small></span><span class="chev" aria-hidden="true"></span></button>
+      </div>
+      <div class="hcard">
+      <button type="button" class="hrow" data-go="docs"><span class="hic">📁</span><span class="htx"><b>자료실</b><small id="home-docs">공고문 · 계약 안내문 · 팸플릿</small></span><span class="chev" aria-hidden="true"></span></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 자료실 -->
+  <main class="page" id="pg-docs" data-title="자료실" hidden>
+    <section class="card">
+      <h2>자료 <small id="docs-cnt"></small></h2>
+      <div id="docs-list"><p class="hint">불러오는 중…</p></div>
+      <p class="note">파일을 누르면 앱 안에서 바로 볼 수 있어요. 새 자료는 GitHub 저장소의 docs 폴더에 올리고 목록(list.json)에 추가하면 나타나요.</p>
+    </section>
+  </main>
 
   <!-- 부부 자산 -->
   <main class="page" id="pg-assets" data-title="부부 자산">
@@ -641,8 +806,10 @@ input[type=range]::-moz-range-thumb { border-color: var(--gauge); }
       <h2>납부 일정 <small>입주 · 옵션 계약 구분</small></h2>
       <table class="tl tl2"><thead><tr><th>회차</th><th><i class="dot-m"></i>입주 계약</th><th><i class="dot-o"></i>옵션 계약</th></tr></thead><tbody id="s3-tl"></tbody></table>
       <p class="hint">입주 계약 중도금 행의 버튼을 눌러 회차별로 대출/직접 납부를 바꿀 수 있어요. 옵션 계약 대금은 주택가격과 같은 날 직접 납부로 계산했어요.</p>
-      <div class="tot"><span>입주 전까지 낼 돈<small>계약금 + 직접 낸 중도금 + 이자</small></span><strong class="num" id="s-before">-</strong></div>
-      <div class="kv"><span>입주 시 필요한 돈 <small>잔금 + 중도금 대출 상환</small></span><strong class="num" id="s-move">-</strong></div>
+      <div class="sumbox">
+        <div class="sb"><span class="sb-step">1</span><b>입주 전까지 낼 돈</b><strong class="num" id="s-before">-</strong><div class="sb-calc" id="s-before-calc"></div></div>
+        <div class="sb"><span class="sb-step">2</span><b>입주 시 필요한 돈</b><strong class="num" id="s-move">-</strong><div class="sb-calc" id="s-move-calc"></div></div>
+      </div>
       <details class="dates">
         <summary><span class="cal" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span>납부일 수정</summary>
         <div id="s3-dates"></div>
@@ -691,8 +858,9 @@ input[type=range]::-moz-range-thumb { border-color: var(--gauge); }
           <div><label for="s3-type">세부평형</label><select class="field" id="s3-type"></select></div>
           <div><label for="s3-floor">층</label><select class="field" id="s3-floor"></select></div>
         </div>
-        <div class="kv"><span>기본선택품목<small>옵션 계약에서 선택</small></span><strong id="s3-kindtxt">기본형</strong></div>
         <div class="kv"><span>주택가격</span><strong class="num" id="s3-price">-</strong></div>
+        <div class="kv"><span>발코니 확장비<small id="s3-pbalc-k">옵션 계약</small></span><strong class="num" id="s3-pbalc">-</strong></div>
+        <div class="kv"><span>기본선택품목<small>옵션 계약에서 선택</small></span><strong id="s3-kindtxt">기본형</strong></div>
     </div>
     <button type="button" role="menuitem" data-sub="move"><span class="pi">🔑</span><span><b>입주 계약</b><small>분양대금, 계약금, 중도금 대출, 납부 일정</small></span></button>
     <button type="button" role="menuitem" data-sub="opt"><span class="pi">🛋️</span><span><b>옵션 계약</b><small>기본형·마이너스옵션, 발코니 확장, 공간선택, 추가선택품목</small></span></button>
@@ -747,6 +915,17 @@ input[type=range]::-moz-range-thumb { border-color: var(--gauge); }
     <div id="ic-body"></div>
     <div class="btns"><button class="btn primary" id="ic-close" type="button">닫기</button></div>
   </div>
+</div>
+
+<!-- 자료 보기 -->
+<div id="docv" hidden>
+  <div class="dv-bar">
+    <button type="button" class="dv-x" id="dv-close" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="dv-t"><b id="dv-title"></b><small id="dv-page"></small></div>
+    <a class="dv-open" id="dv-open" target="_blank" rel="noopener" aria-label="원본 파일 열기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+  </div>
+  <div class="dv-body" id="dv-body"></div>
+  <div class="dv-zoom"><button type="button" id="dv-zo" aria-label="축소">−</button><span id="dv-zl">100%</span><button type="button" id="dv-zi" aria-label="확대">+</button></div>
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
@@ -1463,12 +1642,13 @@ const S3 = (function () {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#ic').hidden = true; });
   function sync() {
     const r = calc();
-    $('#s3-price').textContent = won(T(r.pr)); $('#s3-balc').textContent = won(T(r.bc));
+    $('#s3-price').textContent = won(T(r.pr)); $('#s3-balc').textContent = won(T(r.bc)); $('#s3-pbalc').textContent = won(T(r.bc));
     $('#t-price').textContent = won(T(r.pr)); $('#t-balc').textContent = won(T(r.bc)); $('#t-opt').textContent = won(T(r.optSum));
     $('#t-all').textContent = won(T(r.pr + r.bc + r.optSum)); $('#t-optsub').textContent = won(T(r.bc + r.optSum));
     $('#s3-optsum').textContent = won(T(r.optSum)); $('#o-balc').textContent = won(T(r.bc)); $('#o-opt').textContent = won(T(r.optSum)); $('#o-all').textContent = won(T(r.bc + r.optSum));
     $('#s3-kindtxt').textContent = st.minus ? '마이너스옵션' : '기본형';
     $('#s3-balc-kind').textContent = st.minus ? '마이너스옵션 기준' : '기본형 기준';
+    $('#s3-pbalc-k').textContent = '옵션 계약 · ' + (st.minus ? '마이너스옵션 기준' : '기본형 기준');
     $('#s3-unitline').textContent = `${st.type} · ${FLOORS[st.floor]}`;
     {
       const od = [['계약금', st.dates.c, r.o.c]].concat(st.dates.m.map((d, i) => [`${i + 1}차 중도금`, d, r.o.m])).concat([['잔금', st.dates.move, r.o.j]]);
@@ -1536,21 +1716,41 @@ const S3 = (function () {
     const oc = T(r.b.c + r.o.c), om = T(r.b.m + r.o.m), oj = T(r.b.j + r.o.j);
     let hMine = T(r.h.c);
     rows.push(`<tr class="first"><td>계약금<small>${md(st.dates.c)}</small></td><td>${won(hMine)}</td><td>${won(oc)}</td></tr>`);
+    // 회차별 구간 이자(이번 회차 ~ 다음 회차, 마지막은 입주일까지): 합계가 입주까지 이자 총액과 같도록 반올림 차이는 마지막 구간에 반영
+    const perInt = [];
+    if (pay) {
+      let b3 = 0;
+      st.loanOn.forEach((on, i) => { if (on) b3 += T(r.h.m); const nx = i < 5 ? st.dates.m[i + 1] : st.dates.move; perInt.push(Math.round(b3 * rate / 100 * Math.max(0, days(st.dates.m[i], nx)) / 365)); });
+      const diff = tInt - perInt.reduce((a, b) => a + b, 0);
+      for (let k = 5; k >= 0; k--) if (perInt[k]) { perInt[k] += diff; break; }
+    }
     st.loanOn.forEach((on, i) => {
-      const self = on ? 0 : T(r.h.m);
+      const self = on ? 0 : T(r.h.m), it = pay ? (perInt[i] || 0) : 0;
       hMine += self;
-      const loan = on ? `<small>대출 ${won(T(r.h.m))}</small>` : '';
-      const sub = pay && midInt[i] ? `<small>월 이자 ${won(midInt[i])}</small>` : '';
-      rows.push(`<tr><td>${i + 1}차 중도금<small>${md(st.dates.m[i])}</small><button type="button" class="ltg ${on ? 'on' : 'off'}" data-i="${i}">${on ? '대출' : '직접 납부'}</button></td><td>${self ? won(self) : '-'}${loan}${sub}</td><td>${won(om)}</td></tr>`);
+      const notes = [];
+      if (on) notes.push(`대출 ${won(T(r.h.m))}`);
+      if (it) notes.push(self ? `중도금 ${won(self)} + 이자 ${won(it)}` : (i < 5 ? '다음 회차까지 이자' : '입주일까지 이자'));
+      if (pay && midInt[i]) notes.push(`월 이자 ${won(midInt[i])}`);
+      const main = self + it;
+      rows.push(`<tr><td>${i + 1}차 중도금<small>${md(st.dates.m[i])}</small><button type="button" class="ltg ${on ? 'on' : 'off'}" data-i="${i}">${on ? '대출' : '직접 납부'}</button></td><td>${won(main)}${notes.map(n => `<small>${n}</small>`).join('')}</td><td>${won(om)}</td></tr>`);
     });
     const hj = T(r.h.j);
     rows.push(`<tr><td>잔금<small>${md(st.dates.move)}</small></td><td>${won(hj)}${loanAmt ? `<small>+ 대출 상환<br>${won(loanAmt)}</small>` : ''}</td><td>${won(oj)}</td></tr>`);
-    if (pay && tInt) rows.push(`<tr><td>대출 이자<small>입주까지</small></td><td>${won(tInt)}</td><td>-</td></tr>`);
-    rows.push(`<tr class="sum"><td>합계</td><td>${won(hMine + hj + (pay ? tInt : 0))}${loanAmt ? `<small>대출 ${won(loanAmt)} 별도</small>` : ''}</td><td>${won(oc + om * 6 + oj)}</td></tr>`);
+    rows.push(`<tr class="sum"><td>합계</td><td>${won(hMine + hj + (pay ? tInt : 0))}${loanAmt ? `<small>별도 대출<br>${won(loanAmt)}</small>` : ''}</td><td>${won(oc + om * 6 + oj)}</td></tr>`);
     const mine = hMine + oc + om * 6, jan = hj + oj;
     tlEl.innerHTML = rows.join('');
     $('#s-before').textContent = won(mine + (pay ? tInt : 0));
     $('#s-move').textContent = won(jan + loanAmt);
+    {
+      const ln = (op, label, sub, v) => `<div class="sc"><span>${op ? `<i>${op}</i>` : ''}${label}</span><span>${won(v)}</span>${sub ? `<em>${sub}</em>` : ''}</div>`;
+      const hc = T(r.h.c), nSelf = st.loanOn.filter(x => !x).length, nLoan = 6 - nSelf, hSelfMid = hMine - hc;
+      let a1 = ln('', '계약금', `주택 ${fmt(hc)} + 옵션 ${fmt(oc)}`, hc + oc)
+        + ln('+', '직접 낸 중도금', nSelf ? `주택 ${nSelf}회 ${fmt(hSelfMid)} + 옵션 6회 ${fmt(om * 6)}` : `옵션 6회`, hSelfMid + om * 6);
+      if (pay && tInt) a1 += ln('+', '중도금 대출 이자', '이자 납부제, 입주까지', tInt);
+      $('#s-before-calc').innerHTML = a1;
+      $('#s-move-calc').innerHTML = ln('', '잔금', `주택 ${fmt(hj)} + 옵션 ${fmt(oj)}`, hj + oj)
+        + (loanAmt ? ln('+', '중도금 대출 상환', `대출 ${nLoan}회`, loanAmt) : '');
+    }
     setBar(page, JSON.stringify(st) !== saved);
   }
   function renderOpts() {
@@ -1653,13 +1853,24 @@ const S3 = (function () {
 })();
 
 /* ---------------- 탭 이동 ---------------- */
-const PAGES = ['s3', 'house', 'car', 'assets', 'fixed'];
+const PAGES = ['home', 's3', 'house', 'car', 'assets', 'fixed', 'docs'];
 function show(p) {
-  if (!PAGES.includes(p)) p = 's3';
+  if (!PAGES.includes(p)) p = 'home';
   PAGES.forEach(x => { $('#pg-' + x).hidden = x !== p; });
   $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   $('#title').textContent = p === 's3' ? '창릉 S-3 · ' + S3.label() : $('#pg-' + p).dataset.title;
   if (p === 'assets') AS.refresh();
+  if (p === 'docs') DOCS.load();
+  $('#homebtn').hidden = p === 'home';
+  document.body.classList.toggle('is-home', p === 'home');
+  if (p === 'home') {
+    const now = new Date(), W = ['SUN','MON','TUE','WED','THU','FRI','SAT'], M = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    $('#hero-d').textContent = `${W[now.getDay()]} · ${M[now.getMonth()]} ${now.getDate()} · ${now.getFullYear()}`;
+    const mv = S3.state().dates.move, t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), m = mv ? new Date(mv + 'T00:00:00') : null;
+    const dd = m ? Math.round((m - t0) / 86400000) : null;
+    $('#hero-dd').innerHTML = dd === null ? '' : `🏡 창릉 입주까지 <b>${dd > 0 ? 'D-' + dd.toLocaleString() : dd === 0 ? 'D-DAY' : 'D+' + (-dd).toLocaleString()}</b>`;
+  }
+  if (p === 'home') { const fs = $('#s3-floor'), fl = fs.options[fs.selectedIndex]?.text || ''; $('#home-s3').textContent = `공공분양 자금 계획 · ${S3.state().type}형 ${fl}`; }
   try { sessionStorage.setItem('gb.tab', p); } catch (e) {}
   window.scrollTo(0, 0);
 }
@@ -1687,8 +1898,105 @@ $$('#s3pop button').forEach(b => b.addEventListener('click', e => { e.stopPropag
 document.addEventListener('click', e => { if (!pop.hidden && !pop.contains(e.target)) closePop(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) closePop(); });
 window.addEventListener('resize', () => { if (!pop.hidden) closePop(); });
-let first = 's3'; try { first = sessionStorage.getItem('gb.tab') || 's3'; } catch (e) {}
+let first = 'home'; try { first = sessionStorage.getItem('gb.tab') || 'home'; } catch (e) {}
+$$('#pg-home [data-go]').forEach(b => b.addEventListener('click', () => { if (b.dataset.sub) S3.setSub(b.dataset.sub); show(b.dataset.go); }));
+$('#homebtn').addEventListener('click', () => { closePop(); show('home'); });
 show(first);
+
+/* ---------------- 자료실 ---------------- */
+const DOCS = (() => {
+  let list = null, loading = null, pdfLib = null, cur = null, zoom = 1, io = null;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const ext = f => (f.split('.').pop() || '').toLowerCase();
+  const icon = f => ({ pdf: '📄', jpg: '🖼️', jpeg: '🖼️', png: '🖼️', webp: '🖼️' })[ext(f)] || '📎';
+  function render() {
+    const box = $('#docs-list');
+    if (!list || !list.length) { box.innerHTML = '<p class="hint">아직 올린 자료가 없어요.</p>'; $('#docs-cnt').textContent = ''; return; }
+    $('#docs-cnt').textContent = `${list.length}개`;
+    box.innerHTML = list.map((d, i) => `<button type="button" class="drow" data-i="${i}"><span class="dic">${icon(d.file)}</span><span class="dtx"><b>${esc(d.title)}</b><small>${esc([d.cat, d.date].filter(Boolean).join(' · '))}${d.desc ? '<br>' + esc(d.desc) : ''}</small></span><span class="chev" aria-hidden="true"></span></button>`).join('');
+    box.querySelectorAll('.drow').forEach(b => b.addEventListener('click', () => open(list[Number(b.dataset.i)])));
+  }
+  function load() {
+    if (list) { render(); return; }
+    if (loading) return;
+    loading = fetch('docs/list.json?v=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json(); })
+      .then(j => { list = Array.isArray(j) ? j.filter(d => d && d.file && d.title) : []; render(); })
+      .catch(() => { $('#docs-list').innerHTML = '<p class="hint">자료 목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'; })
+      .finally(() => { loading = null; });
+  }
+  async function lib() {
+    if (pdfLib) return pdfLib;
+    pdfLib = await import(new URL('pdfjs/pdf.min.mjs', location.href).href);
+    pdfLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs/pdf.worker.min.mjs', location.href).href;
+    return pdfLib;
+  }
+  function close() {
+    $('#docv').hidden = true; document.body.style.overflow = '';
+    if (io) { io.disconnect(); io = null; }
+    if (cur && cur.task) { try { cur.task.destroy(); } catch (e) {} }
+    cur = null; $('#dv-body').innerHTML = '';
+  }
+  function setZoom(z) {
+    zoom = Math.min(3, Math.max(1, Math.round(z * 4) / 4));
+    $('#dv-zl').textContent = Math.round(zoom * 100) + '%';
+    if (!cur) return;
+    const body = $('#dv-body'), top = body.scrollTop / (body.scrollHeight || 1);
+    if (cur.kind === 'img') { cur.el.style.width = (zoom * 100) + '%'; }
+    else { cur.pages.forEach(pg => { pg.box.style.width = `calc(${zoom * 100}% - 16px)`; pg.done = false; }); body.querySelectorAll('.dv-pg').forEach(b => io && io.observe(b)); }
+    requestAnimationFrame(() => { body.scrollTop = top * body.scrollHeight; });
+  }
+  async function drawPage(pg) {
+    if (pg.done || pg.busy) return; pg.busy = true;
+    try {
+      const page = await cur.pdf.getPage(pg.n), w = pg.box.clientWidth || 340, base = page.getViewport({ scale: 1 });
+      const dpr = Math.min(window.devicePixelRatio || 1, 3), sc = w / base.width, vp = page.getViewport({ scale: sc * dpr });
+      const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+      await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+      pg.box.innerHTML = ''; pg.box.appendChild(cv); pg.done = true;
+    } catch (e) { pg.box.textContent = '이 페이지를 표시하지 못했어요'; }
+    pg.busy = false;
+  }
+  async function open(d) {
+    const url = 'docs/' + d.file, body = $('#dv-body');
+    $('#dv-title').textContent = d.title; $('#dv-page').textContent = ''; $('#dv-open').href = url;
+    body.innerHTML = '<p class="dv-msg">불러오는 중…</p>'; $('#docv').hidden = false; document.body.style.overflow = 'hidden';
+    zoom = 1; $('#dv-zl').textContent = '100%';
+    if (ext(d.file) !== 'pdf') {
+      const img = new Image(); img.className = 'dv-img'; img.alt = d.title; img.src = url;
+      img.onerror = () => { body.innerHTML = '<p class="dv-msg">파일을 열지 못했어요.</p>'; };
+      body.innerHTML = ''; body.appendChild(img); cur = { kind: 'img', el: img }; return;
+    }
+    try {
+      const L = await lib();
+      const base = new URL('pdfjs/', location.href).href;
+      const task = L.getDocument({ url, cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/', wasmUrl: base + 'wasm/', iccUrl: base + 'iccs/' });
+      const pdf = await task.promise;
+      if ($('#docv').hidden) { try { task.destroy(); } catch (e) {} return; }
+      cur = { kind: 'pdf', pdf, task, pages: [] };
+      const first = await pdf.getPage(1), v = first.getViewport({ scale: 1 }), ratio = v.height / v.width;
+      body.innerHTML = '';
+      for (let n = 1; n <= pdf.numPages; n++) {
+        const box = document.createElement('div'); box.className = 'dv-pg'; box.dataset.n = n; box.style.aspectRatio = `1 / ${ratio}`;
+        body.appendChild(box); cur.pages.push({ n, box, done: false, busy: false });
+      }
+      $('#dv-page').textContent = `1 / ${pdf.numPages}`;
+      io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const pg = cur && cur.pages[Number(e.target.dataset.n) - 1]; if (pg) drawPage(pg); } }), { root: body, rootMargin: '600px 0px' });
+      cur.pages.forEach(pg => io.observe(pg.box));
+    } catch (e) { body.innerHTML = `<p class="dv-msg">PDF를 열지 못했어요.<br><a href="${url}" target="_blank" rel="noopener">원본 파일로 열기</a></p>`; }
+  }
+  $('#dv-body').addEventListener('scroll', () => {
+    if (!cur || cur.kind !== 'pdf') return;
+    const b = $('#dv-body'), mid = b.scrollTop + b.clientHeight / 3;
+    let n = 1; for (const pg of cur.pages) { if (pg.box.offsetTop <= mid) n = pg.n; else break; }
+    $('#dv-page').textContent = `${n} / ${cur.pages.length}`;
+  }, { passive: true });
+  $('#dv-close').addEventListener('click', close);
+  $('#dv-zi').addEventListener('click', () => setZoom(zoom + 0.5));
+  $('#dv-zo').addEventListener('click', () => setZoom(zoom - 0.5));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#docv').hidden) close(); });
+  window.addEventListener('popstate', () => { if (!$('#docv').hidden) close(); });
+  return { load, open, close };
+})();
 
 /* ---------------- 백업 ---------------- */
 const BK = ['acorn.assets.couple.v1', 'acorn.assets.couple.nonliquid.v1', 'acorn.fixed.v1', 'acorn.fixed.dotori.v1', 'acorn.house.deposit', 'acorn.house.own', 'acorn.loan.rate', 'acorn.assets.v1', 'acorn.car.items', 'acorn.car.tax', 'acorn.car.bond', 'acorn.car.down', 'acorn.car.rate', 'acorn.car.months', 'acorn.s3.v1'];
