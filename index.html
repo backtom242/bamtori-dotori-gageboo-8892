@@ -489,6 +489,11 @@ body.is-home header.top { padding-bottom: 0; }
 .dv-zoom button { width: 40px; height: 36px; border: 0; border-radius: 999px; background: transparent; color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; }
 .dv-zoom button:active { background: rgba(255,255,255,.15); }
 .dv-zoom span { min-width: 48px; font-size: 13px; font-weight: 700; text-align: center; }
+/* 종료 확인 창 */
+.exit-sheet h3 { margin: 4px 0 18px; font-size: 18px; text-align: center; }
+.exit-sheet .btns { display: flex; gap: 8px; }
+.exit-sheet .btns .btn { flex: 1; min-height: 48px; }
+#exitm .btn.primary { background: #b0634a; color: #fff; }
 :root { --gauge: #2f7d74; }  /* 딥 틸: 테라코타와 보색 조화 */
 /* 저장하기 버튼: 테라코타 */
 .savebar .btn.primary { background: #b0634a; color: #ffffff; }
@@ -905,6 +910,14 @@ input[type=range]::-moz-range-thumb { border-color: var(--gauge); }
     <h3 id="cf-t">삭제할까요?</h3>
     <p class="sub" id="cf-sub"></p>
     <div class="btns"><button class="btn" id="cf-no" type="button">취소</button><button class="btn danger" id="cf-yes" type="button">삭제</button></div>
+  </div>
+</div>
+
+<!-- 앱 종료 확인 -->
+<div class="modal" id="exitm" hidden>
+  <div class="sheet exit-sheet" role="alertdialog" aria-modal="true" aria-labelledby="exit-t">
+    <h3 id="exit-t">앱을 종료하시겠습니까?</h3>
+    <div class="btns"><button class="btn" id="exit-no" type="button">취소</button><button class="btn primary" id="exit-yes" type="button">종료</button></div>
   </div>
 </div>
 
@@ -1854,6 +1867,60 @@ const S3 = (function () {
 
 /* ---------------- 탭 이동 ---------------- */
 const PAGES = ['home', 's3', 'house', 'car', 'assets', 'fixed', 'docs'];
+/* ---------------- 뒤로가기(휴대폰 뒤로 버튼) ----------------
+   기록: [0 시작점(root)] → [1 첫 화면(guard)] → [2.. 이동한 화면들]
+   첫 화면에서 뒤로 → guard가 빠지며 root에 도착 → 종료 확인 창 */
+const NAV = {
+  on: false, quiet: false, exitArmed: false,
+  st() { return history.state || {}; },
+  push(p) {
+    if (!this.on || this.quiet) return;
+    this.exitArmed = false;
+    const sub = p === 's3' ? S3.sub() : undefined, cur = this.st();
+    if (p === 'home') { const d = (cur.idx || 1) - 1; if (d > 0) { this.quiet = true; history.go(-d); } return; }
+    if (cur.p === p && cur.sub === sub && !cur.root) return;
+    try {
+      if (cur.root) history.pushState({ p: 'home', guard: true, idx: 1 }, '');
+      history.pushState({ p, sub, idx: (this.st().idx || 1) + 1 }, '');
+    } catch (e) {}
+    this.last = this.st();
+  },
+  init(first) {
+    try {
+      history.replaceState({ p: 'home', root: true, idx: 0 }, '');
+      history.pushState({ p: 'home', guard: true, idx: 1 }, '');
+      if (first !== 'home') history.pushState({ p: first, sub: first === 's3' ? S3.sub() : undefined, idx: 2 }, '');
+    } catch (e) {}
+    this.last = this.st(); this.on = true;
+  }
+};
+const overlays = () => [['#docv', () => DOCS.close()], ['#ic', () => { $('#ic').hidden = true; }], ['#s3pop', () => closePop()], ['#menu', () => { $('#menu').hidden = true; }]];
+window.addEventListener('popstate', e => {
+  if (!NAV.on) return;
+  const st = e.state || {};
+  // 열려 있는 창이 있으면 화면 이동 대신 창만 닫기
+  if (!$('#docv').hidden) { DOCS.close(); NAV.last = st; return; }
+  for (const [sel, fn] of overlays().slice(1)) {
+    if (!$(sel).hidden) { fn(); try { history.pushState(NAV.last || { p: 'home', guard: true, idx: 1 }, ''); } catch (err) {} return; }
+  }
+  if (!$('#exitm').hidden) { $('#exitm').hidden = true; return; }
+  if (st.root) {
+    if (NAV.exitArmed) return;
+    NAV.quiet = true; show('home'); NAV.quiet = false; NAV.last = st; $('#exitm').hidden = false; return;
+  }
+  NAV.quiet = true;
+  if (st.p === 's3' && st.sub) S3.setSub(st.sub);
+  show(st.p || 'home');
+  NAV.quiet = false; NAV.last = st;
+});
+$('#exit-no').addEventListener('click', () => { $('#exitm').hidden = true; try { history.pushState({ p: 'home', guard: true, idx: 1 }, ''); NAV.last = history.state; } catch (e) {} });
+$('#exit-yes').addEventListener('click', () => {
+  $('#exitm').hidden = true; NAV.exitArmed = true;
+  try { window.close(); } catch (e) {}
+  setTimeout(() => toast('뒤로가기를 한 번 더 누르면 앱이 종료돼요'), 250);
+});
+$('#exitm').addEventListener('click', e => { if (e.target.id === 'exitm') $('#exit-no').click(); });
+
 function show(p) {
   if (!PAGES.includes(p)) p = 'home';
   PAGES.forEach(x => { $('#pg-' + x).hidden = x !== p; });
@@ -1873,6 +1940,7 @@ function show(p) {
   if (p === 'home') { const fs = $('#s3-floor'), fl = fs.options[fs.selectedIndex]?.text || ''; $('#home-s3').textContent = `공공분양 자금 계획 · ${S3.state().type}형 ${fl}`; }
   try { sessionStorage.setItem('gb.tab', p); } catch (e) {}
   window.scrollTo(0, 0);
+  NAV.push(p);
 }
 const pop = $('#s3pop');
 // 저장 바가 하단 탭바 바로 위에 빈틈 없이 붙도록 탭바 높이를 잰다
@@ -1902,6 +1970,7 @@ let first = 'home'; try { first = sessionStorage.getItem('gb.tab') || 'home'; } 
 $$('#pg-home [data-go]').forEach(b => b.addEventListener('click', () => { if (b.dataset.sub) S3.setSub(b.dataset.sub); show(b.dataset.go); }));
 $('#homebtn').addEventListener('click', () => { closePop(); show('home'); });
 show(first);
+NAV.init(PAGES.includes(first) ? first : 'home');
 
 /* ---------------- 자료실 ---------------- */
 const DOCS = (() => {
@@ -1960,6 +2029,7 @@ const DOCS = (() => {
     const url = 'docs/' + d.file, body = $('#dv-body');
     $('#dv-title').textContent = d.title; $('#dv-page').textContent = ''; $('#dv-open').href = url;
     body.innerHTML = '<p class="dv-msg">불러오는 중…</p>'; $('#docv').hidden = false; document.body.style.overflow = 'hidden';
+    try { history.pushState(Object.assign({}, history.state || {}, { viewer: true }), ''); } catch (e) {}
     zoom = 1; $('#dv-zl').textContent = '100%';
     if (ext(d.file) !== 'pdf') {
       const img = new Image(); img.className = 'dv-img'; img.alt = d.title; img.src = url;
@@ -1990,11 +2060,10 @@ const DOCS = (() => {
     let n = 1; for (const pg of cur.pages) { if (pg.box.offsetTop <= mid) n = pg.n; else break; }
     $('#dv-page').textContent = `${n} / ${cur.pages.length}`;
   }, { passive: true });
-  $('#dv-close').addEventListener('click', close);
+  $('#dv-close').addEventListener('click', () => { if (history.state && history.state.viewer) history.back(); else close(); });
   $('#dv-zi').addEventListener('click', () => setZoom(zoom + 0.5));
   $('#dv-zo').addEventListener('click', () => setZoom(zoom - 0.5));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#docv').hidden) close(); });
-  window.addEventListener('popstate', () => { if (!$('#docv').hidden) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#docv').hidden) $('#dv-close').click(); });
   return { load, open, close };
 })();
 
